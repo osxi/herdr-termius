@@ -4,9 +4,9 @@ title: '[ST-008] Restore the status after a reconnect'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T02:32:02Z'
+updated_date: '2026-12-30T02:35:35Z'
 field_updated_at:
-  content: '2026-12-30T02:32:02.390Z'
+  content: '2026-12-30T02:35:35.435Z'
 labels:
   - P0
   - size-M
@@ -58,4 +58,6 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 <!-- SECTION:NOTES:BEGIN -->
 Accepted record from ST-001: ADR-0002 (docs/records/adr/0002-watch-for-new-clients-to-restore-status.md).
+
+From HT-8: finding clients took 11 ms through /proc and 131 ms through ps and lsof (macOS path, timed on Linux). At one scan per second the macOS cost needs a check; a cheaper first look (ps alone, lsof only for new pids) may be needed.
 <!-- SECTION:NOTES:END -->

@@ -1,15 +1,15 @@
 ---
 id: HT-8
 title: '[ST-005] Find the right Herdr client terminals'
-status: In Progress
+status: Done
 assignee:
   - '@ht8'
 created_date: '2026-12-30T02:05:53Z'
-updated_date: '2026-12-30T02:32:19Z'
+updated_date: '2026-12-30T02:35:34Z'
 field_updated_at:
-  content: '2026-12-30T02:32:19.664Z'
-  status: '2026-12-30T02:32:19.664Z'
+  status: '2026-12-30T02:35:34.935Z'
   assignee: '2026-12-30T02:32:19.664Z'
+  content: '2026-12-30T02:35:34.935Z'
 labels:
   - P1
   - size-M
@@ -26,6 +26,10 @@ workflow_history:
   - at: '2026-12-30T02:32:19Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T02:35:34Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -52,10 +56,10 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `herdr server` and other users' processes are never returned
-- [ ] #2 Two clients on one session are both returned; a client on another named session is not
-- [ ] #3 A client whose session cannot be determined is skipped and logged
-- [ ] #4 Tests cover Linux and macOS process list formats
+- [x] #1 `herdr server` and other users' processes are never returned
+- [x] #2 Two clients on one session are both returned; a client on another named session is not
+- [x] #3 A client whose session cannot be determined is skipped and logged
+- [x] #4 Tests cover Linux and macOS process list formats
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -75,3 +79,9 @@ Files: herdr_termius/clients.py, tests/test_clients.py. Leave writer.py to HT-9.
 
 Launched ht8: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+find_clients(socket_path) in herdr_termius/clients.py matches each client by the herdr-client.log it keeps open: /proc on Linux, ps and lsof on macOS; doubtful clients are skipped and logged by pid only. Checked by unit tests and check --full on the merge. The coordinator ran the live test (HERDR_TERMIUS_LIVE=1) on Linux: passed for the default session, two named sessions and HERDR_SESSION. The macOS code path also passed on Linux with real ps and lsof output. Not verified: a Mac (HT-15), herdr --remote. Not reachable by a user until HT-10 calls it. Known limitations are in the module docstring.
+<!-- SECTION:FINAL_SUMMARY:END -->
