@@ -10,6 +10,7 @@ ORDER = ("blocked", "working", "done", "idle")
 class Pane(NamedTuple):
     agent: Optional[str]
     status: Optional[str]
+    pane_id: Optional[str] = None
 
 
 class Summary(NamedTuple):
@@ -21,6 +22,29 @@ class Summary(NamedTuple):
 
 # Nothing to show: no pane has an agent with a known status.
 CLEAR = Summary("clear", None)
+
+
+def mark_finished(
+    panes: Iterable[Pane], worked: Iterable[str], started: Optional[str] = None
+) -> tuple[list[Pane], set[str]]:
+    """Report an agent that stopped working as done; in an open tab Herdr says idle (CDR-0002).
+
+    `worked` names the panes whose agent has worked and not been blocked since. `started` names one
+    that began to work, which the panes may no longer show. Return the panes and the new `worked`.
+    """
+    worked = {*worked, started}
+    marked, still = [], set()
+    for pane in panes:
+        if pane.agent and pane.pane_id:
+            if pane.status == "working":
+                still.add(pane.pane_id)
+            # Idle after blocked is a refused request; idle after Herdr's own done has been seen.
+            elif pane.pane_id in worked and pane.status not in ("blocked", "done"):
+                still.add(pane.pane_id)
+                if pane.status == "idle":
+                    pane = pane._replace(status="done")
+        marked.append(pane)
+    return marked, still
 
 
 def summarize(panes: Iterable[Pane]) -> Summary:

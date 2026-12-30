@@ -24,10 +24,19 @@ def read_panes(command: Optional[str] = None, timeout: float = 0.5) -> Optional[
         ["pane", "list"],
         timeout,
         lambda result: [
-            Pane(_text(pane, "agent"), _text(pane, "agent_status"))
+            Pane(_text(pane, "agent"), _text(pane, "agent_status"), _text(pane, "pane_id"))
             for pane in _list(result, "panes")
         ],
     )
+
+
+def read_started() -> Optional[str]:
+    """Return the id of the pane whose agent began to work, if that is the event of this hook."""
+    try:
+        data = json.loads(os.environ["HERDR_PLUGIN_EVENT_JSON"])["data"]
+        return _text(data, "pane_id") if data["agent_status"] == "working" else None
+    except (ValueError, KeyError, TypeError, RecursionError):
+        return None
 
 
 def read_plugin_enabled(

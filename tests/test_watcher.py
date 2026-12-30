@@ -79,6 +79,23 @@ class EndToEndTest(WatcherSession):
         self.assertEqual(self.wait_for(DONE), DONE)
         self.assertLess(time.monotonic() - start, 2)
 
+    def test_a_finished_agent_is_still_done_after_a_reconnect(self):
+        self.panes(("idle", "claude", "w1:p1"))
+        started = {"data": {"pane_id": "w1:p1", "agent_status": "working"}}
+        self.env["HERDR_PLUGIN_EVENT_JSON"] = json.dumps(started)
+        self.assertEqual(self.hook()[0], 0)
+        self.assertEqual(self.received(), DONE)
+        self.watch()
+        self.assertEqual(self.wait_for(DONE), DONE)
+
+    def test_the_event_that_started_the_watcher_is_not_taken_for_news(self):
+        self.panes(("idle", "claude", "w1:p1"))
+        started = {"data": {"pane_id": "w1:p1", "agent_status": "working"}}
+        self.env["HERDR_PLUGIN_EVENT_JSON"] = json.dumps(started)
+        self.watch()
+        idle = report("state=idle:app=claude")
+        self.assertEqual(self.wait_for(idle), idle)
+
     def test_a_reconnect_between_two_looks_is_still_a_new_client(self):
         self.watch()
         self.assertEqual(self.wait_for(WORKING), WORKING)

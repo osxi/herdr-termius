@@ -85,7 +85,7 @@ class Session(unittest.TestCase):
         path.chmod(0o700)
 
     def panes(self, *panes):
-        keys = ("agent_status", "agent")
+        keys = ("agent_status", "agent", "pane_id")
         listed = [dict(zip(keys, pane)) for pane in panes]
         (self.directory / "panes").write_text(json.dumps({"result": {"panes": listed}}))
 
@@ -172,7 +172,7 @@ class HookTest(Session):
         self.panes()
         self.hook()
         self.received()
-        (path,) = self.state.iterdir()
+        (path,) = self.state.glob("report-*.lock")
         return path
 
     def test_the_lock_file_holds_no_data_and_belongs_to_one_session(self):
@@ -213,6 +213,61 @@ class HookTest(Session):
             self.received(),
             report("state=working:app=claude") + report("state=done:app=claude"),
         )
+
+
+class DoneTest(Session):
+    """An agent that stops working counts as done (CDR-0002)."""
+
+    def step(self, status, event=None):
+        self.panes((status, "claude", "w1:p1"))
+        data = {"pane_id": "w1:p1", "agent_status": event or status}
+        self.env["HERDR_PLUGIN_EVENT_JSON"] = json.dumps({"event": "x", "data": data})
+        self.assertEqual(self.hook(), (0, ""))
+        return self.received()
+
+    def state_file(self):
+        (path,) = self.state.glob("worked-*.json")
+        return path
+
+    def test_working_then_idle_is_reported_as_done(self):
+        self.assertEqual(self.step("idle"), report("state=idle:app=claude"))
+        self.assertEqual(self.step("working"), report("state=working:app=claude"))
+        self.assertEqual(self.step("idle"), report("state=done:app=claude"))
+
+    def test_a_hook_for_working_that_runs_after_the_agent_stopped(self):
+        self.assertEqual(self.step("idle", event="working"), report("state=done:app=claude"))
+
+    def test_the_file_holds_pane_ids_only(self):
+        self.step("working")
+        stored = json.loads(self.state_file().read_text())
+        self.assertEqual(stored["panes"], ["w1:p1"])
+        self.assertEqual(set(stored), {"server", "panes"})
+        self.assertEqual(self.state_file().stat().st_mode & 0o777, 0o600)
+
+    def test_a_restarted_server_starts_afresh(self):
+        socket = self.directory / "herdr.sock"
+        socket.touch()
+        self.step("working")
+        os.utime(socket, ns=(1, 1))
+        self.assertEqual(self.step("idle"), report("state=idle:app=claude"))
+
+    def test_a_damaged_file_counts_as_empty(self):
+        self.step("working")
+        for text in ("", "nonsense", "[]", '{"server": 0, "panes": 7}', '{"panes": [["x"]]}'):
+            with self.subTest(text=text):
+                self.state_file().write_text(text)
+                self.assertEqual(self.step("idle"), report("state=idle:app=claude"))
+
+    def test_a_file_that_cannot_be_written_does_not_stop_the_report(self):
+        self.step("working")
+        path = self.state_file()
+        path.unlink()
+        path.mkdir()
+        self.panes(("working", "claude", "w1:p1"))
+        code, err = self.hook()
+        self.assertEqual(code, 0)
+        self.assertIn("cannot remember", err)
+        self.assertEqual(self.received(), report("state=working:app=claude"))
 
 
 class ReportTest(Session):
@@ -324,6 +379,9 @@ class LiveTest(unittest.TestCase):
             for state, expected in (
                 ("working", "state=working:app=claude"),
                 ("blocked", "state=blocked:kind=question:app=claude"),
+                ("idle", "state=idle:app=claude"),
+                ("working", "state=working:app=claude"),
+                ("idle", "state=done:app=claude"),  # it finished in the open tab
             ):
                 lab.report(pane, "claude", state)
                 deadline = time.monotonic() + 2

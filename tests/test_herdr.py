@@ -37,10 +37,10 @@ class ReadPanesTest(unittest.TestCase):
     def test_panes_with_and_without_an_agent(self):
         command = self.answer(
             '{"result": {"panes": [{"agent": "claude", "agent_status": "working",'
-            ' "title": "secret"}, {"agent_status": "unknown"}]}}'
+            ' "pane_id": "w1:p1", "title": "secret"}, {"agent_status": "unknown"}]}}'
         )
         self.assertEqual(
-            herdr.read_panes(command), [Pane("claude", "working"), Pane(None, "unknown")]
+            herdr.read_panes(command), [Pane("claude", "working", "w1:p1"), Pane(None, "unknown")]
         )
 
     def test_it_asks_for_the_pane_list(self):
@@ -118,6 +118,31 @@ class ReadPluginTest(unittest.TestCase):
             with self.assertLogs(LOGGER) as logs:
                 self.assertIsNone(self.read(command(), timeout))
             self.assertNotIn("secret", "\n".join(logs.output))
+
+
+class ReadStartedTest(unittest.TestCase):
+    def read(self, text):
+        with mock.patch.dict(herdr.os.environ, {"HERDR_PLUGIN_EVENT_JSON": text}):
+            return herdr.read_started()
+
+    def test_the_pane_whose_agent_started_working(self):
+        event = '{"event": "x", "data": {"pane_id": "w1:p1", "agent_status": "%s"}}'
+        self.assertEqual(self.read(event % "working"), "w1:p1")
+        self.assertIsNone(self.read(event % "idle"))
+
+    def test_anything_else_is_no_start(self):
+        for text in (
+            "",
+            "secret",
+            "[]",
+            "{}",
+            '{"data": 7}',
+            '{"data": {"agent_status": "working"}}',
+        ):
+            with self.subTest(text=text):
+                self.assertIsNone(self.read(text))
+        with mock.patch.dict(herdr.os.environ, clear=True):
+            self.assertIsNone(herdr.read_started())
 
 
 if __name__ == "__main__":

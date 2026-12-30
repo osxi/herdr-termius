@@ -10,7 +10,8 @@ there has not been confirmed yet.
 
 **There are no alerts while iOS has suspended Termius.** iOS usually stops Termius 20 to 30 seconds
 after it goes to the background. This plugin cannot reach your phone after that. It is not a push
-notification service.
+notification service. Termius has a setting called "Program Status Notifications"; which statuses
+trigger one has not been confirmed yet.
 
 ## Requirements
 
@@ -69,7 +70,7 @@ this list wins:
 | --- | --- |
 | `blocked` | An agent waits for you. |
 | `working` | An agent is working. |
-| `done` | An agent has finished and you have not looked at it yet. |
+| `done` | An agent has finished. |
 | `idle` | An agent is doing nothing. |
 
 When no agents remain, the plugin sends `clear`, which removes the status. The agent's name is sent
@@ -82,14 +83,15 @@ only when one kind of agent holds that status.
 - The plugin reads Herdr's pane list, and looks at the processes on the host to find your Herdr
   clients. It writes only to terminals of your own Herdr clients in the same session.
 - It opens no network connection, needs no account and has no telemetry.
-- It stores no data. In its Herdr state directory it creates only empty lock files.
+- In its Herdr state directory it keeps empty lock files and one small file per session with the ids
+  of panes whose agent has worked. Nothing else is stored.
 
 ## Known limitations
 
 - No alerts while iOS has suspended Termius (see above).
 - After you detach from Herdr, an old status can stay until the connection closes.
-- An agent that finishes in the Herdr tab you have open is reported as `idle`, not `done`, unless
-  Herdr knows that you have looked away. Herdr decides this, and the plugin passes it on.
+- `done` can stay until the agent works again, even if you have already seen the result. An agent
+  that you interrupt also counts as done.
 - Herdr does not say why an agent is blocked, so a permission request is reported as a question.
 - A status can get lost on a slow connection with much output. The next status change corrects it.
   The same applies if a new client cannot be reached within about 10 seconds.
