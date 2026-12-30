@@ -1,0 +1,283 @@
+"""The hook from end to end: the manifest's command, a fake `herdr` and a pseudo-terminal.
+
+The Herdr client is a stand-in: `cat` started under the name `herdr`, drawing on the
+pseudo-terminal and keeping the session's `herdr-client.log` open.
+"""
+
+import fcntl
+import json
+import os
+import pty
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import tty
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from herdr_termius import main
+
+ROOT = Path(__file__).resolve().parent.parent
+HOOK = [sys.executable, "-m", "herdr_termius.main"]
+LIVE = os.environ.get("HERDR_TERMIUS_LIVE") and shutil.which("herdr")
+
+
+def report(state):
+    return f"\x1b]7501;{state}\x1b\\".encode()
+
+
+class Session(unittest.TestCase):
+    """A session directory with one attached client and a fake `herdr`."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.directory = Path(temp.name).resolve()
+        self.state = self.directory / "state"  # Herdr's to create; the hook may find it missing
+        self.master, slave = pty.openpty()
+        self.addCleanup(os.close, self.master)
+        self.addCleanup(os.close, slave)
+        tty.setraw(slave)
+        os.set_blocking(self.master, False)
+        self.tty = os.ttyname(slave)
+        with (self.directory / "herdr-client.log").open("w") as log:
+            client = subprocess.Popen(
+                ["herdr"],
+                executable=shutil.which("cat"),
+                stdin=subprocess.PIPE,
+                stdout=slave,
+                pass_fds=[log.fileno()],
+                env={},
+            )
+        self.addCleanup(client.wait)
+        self.addCleanup(client.stdin.close)
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith("HERDR_")}
+        self.env.update(
+            HERDR_BIN_PATH=str(self.directory / "fake"),
+            HERDR_SOCKET_PATH=str(self.directory / "herdr.sock"),
+            HERDR_PLUGIN_STATE_DIR=str(self.state),
+        )
+        self.fake(f'cat "{self.directory}/panes"')
+
+    def fake(self, body):
+        path = self.directory / "fake"
+        path.write_text(f"#!/bin/sh\n{body}\n")
+        path.chmod(0o700)
+
+    def panes(self, *panes):
+        keys = ("agent_status", "agent")
+        listed = [dict(zip(keys, pane)) for pane in panes]
+        (self.directory / "panes").write_text(json.dumps({"result": {"panes": listed}}))
+
+    def start(self, command=HOOK):
+        process = subprocess.Popen(
+            command, cwd=ROOT, env=self.env, stdout=subprocess.PIPE, stderr=subprocess.PIPE
+        )
+        self.addCleanup(process.wait)
+        return process
+
+    def finish(self, process):
+        out, err = process.communicate(timeout=10)
+        self.assertEqual(out, b"")
+        return process.returncode, err.decode()
+
+    def hook(self, command=HOOK):
+        return self.finish(self.start(command))
+
+    def received(self):
+        data = b""
+        deadline = time.monotonic() + 0.2
+        while time.monotonic() < deadline:
+            try:
+                data += os.read(self.master, 65536)
+            except BlockingIOError:
+                time.sleep(0.005)
+        return data
+
+
+class HookTest(Session):
+    def test_the_status_reaches_the_client_terminal_within_two_seconds(self):
+        self.panes(("working", "claude"), ("unknown",))
+        start = time.monotonic()
+        code, err = self.hook()
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(self.received(), report("state=working:app=claude"))
+        self.assertLess(time.monotonic() - start, 2)
+
+    def test_what_is_sent_for_each_kind_of_pane_list(self):
+        cases = [
+            ([("blocked", "codex")], "state=blocked:kind=question:app=codex"),
+            ([("done", "an agent")], "state=done"),
+            ([("blocked", "a:b")], "state=blocked:kind=question"),
+            ([("unknown",)], "state=clear"),
+            ([], "state=clear"),
+        ]
+        for panes, expected in cases:
+            with self.subTest(panes=panes):
+                self.panes(*panes)
+                self.assertEqual(self.hook()[0], 0)
+                self.assertEqual(self.received(), report(expected))
+
+    def test_nothing_is_sent_when_the_panes_cannot_be_read(self):
+        self.fake("echo secret; exit 1")
+        code, err = self.hook()
+        self.assertNotEqual(code, 0)
+        self.assertIn("cannot read panes", err)
+        self.assertNotIn("secret", err)
+        self.assertEqual(self.received(), b"")
+
+    def test_a_hook_that_herdr_did_not_start_says_so(self):
+        for name in ("HERDR_SOCKET_PATH", "HERDR_PLUGIN_STATE_DIR"):
+            with self.subTest(name=name), mock.patch.dict(self.env):
+                del self.env[name]
+                code, err = self.hook()
+                self.assertNotEqual(code, 0)
+                self.assertIn(name, err)
+
+    def test_a_state_directory_that_cannot_be_used_is_logged(self):
+        self.state.write_text("in the way")
+        code, err = self.hook()
+        self.assertNotEqual(code, 0)
+        self.assertIn("cannot lock", err)
+
+    def test_a_slow_herdr_does_not_keep_the_hook_alive(self):
+        self.fake("exec sleep 5")
+        start = time.monotonic()
+        code, err = self.hook()
+        self.assertLess(time.monotonic() - start, 1)
+        self.assertNotEqual(code, 0)
+        self.assertIn("cannot read panes", err)
+
+    def lock_file(self):
+        self.panes()
+        self.hook()
+        self.received()
+        (path,) = self.state.iterdir()
+        return path
+
+    def test_the_lock_file_holds_no_data_and_belongs_to_one_session(self):
+        path = self.lock_file()
+        self.assertEqual(path.read_bytes(), b"")
+        self.env["HERDR_SOCKET_PATH"] = str(self.directory / "other" / "herdr.sock")
+        self.hook()
+        self.assertEqual(len(list(self.state.iterdir())), 2)
+
+    def test_a_lock_that_stays_taken_ends_the_hook_within_one_second(self):
+        with self.lock_file().open() as held:
+            fcntl.flock(held, fcntl.LOCK_EX)
+            start = time.monotonic()
+            code, err = self.hook()
+            self.assertLess(time.monotonic() - start, 1)
+        self.assertNotEqual(code, 0)
+        self.assertIn("cannot lock", err)
+        self.assertEqual(self.received(), b"")
+
+    def test_two_hooks_at_once_leave_the_newest_status_in_place(self):
+        # The first read is slow, so without a lock the older status would be written last.
+        started = self.directory / "started"
+        self.fake(
+            f'answer=$(cat "{self.directory}/panes")\n'
+            f'if mkdir "{started}" 2>/dev/null; then sleep 0.3; fi\n'
+            'echo "$answer"'
+        )
+        self.panes(("working", "claude"))
+        first = self.start()
+        deadline = time.monotonic() + 5
+        while not started.exists() and time.monotonic() < deadline:
+            time.sleep(0.005)
+        self.panes(("done", "claude"))
+        second = self.start()
+        self.assertEqual(self.finish(first), (0, ""))
+        self.assertEqual(self.finish(second), (0, ""))
+        self.assertEqual(
+            self.received(),
+            report("state=working:app=claude") + report("state=done:app=claude"),
+        )
+
+
+class ReportTest(Session):
+    """The reusable step, run in this process."""
+
+    def setUp(self):
+        super().setUp()
+        self.panes(("idle", "claude"))
+        patcher = mock.patch.dict(os.environ, self.env, clear=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_it_can_be_called_again(self):
+        self.assertTrue(main.report())
+        self.assertTrue(main.report())
+        self.assertEqual(self.received(), report("state=idle:app=claude") * 2)
+
+    def test_a_terminal_that_refuses_a_report_is_not_a_failure(self):
+        missing = str(self.directory / "gone")
+        found = mock.patch.object(main, "find_clients", return_value=[missing, self.tty])
+        with found, self.assertLogs("herdr_termius.writer"):
+            self.assertTrue(main.report())
+        self.assertEqual(self.received(), report("state=idle:app=claude"))
+
+    def test_a_slow_search_for_clients_is_cut_off(self):
+        with mock.patch.object(main, "find_clients", lambda _: time.sleep(5)):
+            start = time.monotonic()
+            with self.assertLogs("herdr_termius.main") as logs:
+                self.assertFalse(main.report())
+        self.assertLess(time.monotonic() - start, 1)
+        self.assertIn("too long", logs.output[0])
+
+
+@unittest.skipUnless(sys.version_info >= (3, 11), "needs Python 3.11 to read TOML")
+class ManifestTest(Session):
+    def manifest(self):
+        import tomllib
+
+        return tomllib.loads((ROOT / "herdr-plugin.toml").read_text(encoding="utf-8"))
+
+    def test_the_manifest_follows_the_contract(self):
+        manifest = self.manifest()
+        self.assertEqual(manifest["id"], "herdr-termius")
+        self.assertEqual(manifest["min_herdr_version"], "0.9.5")
+        self.assertEqual(manifest["platforms"], ["linux", "macos"])
+        self.assertTrue(manifest["name"] and manifest["version"])  # Herdr requires both
+        self.assertNotIn("build", manifest)
+        self.assertEqual(
+            manifest["events"],
+            [
+                {
+                    "on": "pane.agent_status_changed",
+                    "command": ["python3", "-m", "herdr_termius.main"],
+                }
+            ],
+        )
+
+    def test_the_manifests_command_runs_in_the_plugin_directory_as_it_is(self):
+        self.panes(("working", "claude"))
+        self.assertEqual(self.hook(self.manifest()["events"][0]["command"]), (0, ""))
+        self.assertEqual(self.received(), report("state=working:app=claude"))
+
+
+@unittest.skipUnless(LIVE, "set HERDR_TERMIUS_LIVE=1 to run against an isolated Herdr")
+class LiveTest(unittest.TestCase):
+    def test_a_status_change_reaches_the_linked_plugins_client(self):
+        from tools.herdr_lab import Lab
+
+        with Lab() as lab:
+            client = lab.attach()
+            lab.cli("plugin", "link", str(ROOT))
+            pane = lab.panes()[0]["pane_id"]
+            for state, expected in (
+                ("working", "state=working:app=claude"),
+                ("blocked", "state=blocked:kind=question:app=claude"),
+            ):
+                lab.report(pane, "claude", state)
+                deadline = time.monotonic() + 2
+                while report(expected) not in client.output() and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertIn(report(expected), client.output(), lab.cli("plugin", "log", "list"))
+
+
+if __name__ == "__main__":
+    unittest.main()
