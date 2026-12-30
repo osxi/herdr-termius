@@ -1,12 +1,15 @@
 ---
 id: HT-10
 title: '[ST-007] Show live agent status in Termius through a Herdr plugin'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht10'
 created_date: '2026-12-30T02:05:54Z'
-updated_date: '2026-12-30T02:49:14Z'
+updated_date: '2026-12-30T02:49:25Z'
 field_updated_at:
-  content: '2026-12-30T02:49:14.421Z'
+  content: '2026-12-30T02:49:25.212Z'
+  status: '2026-12-30T02:49:25.212Z'
+  assignee: '2026-12-30T02:49:25.212Z'
 labels:
   - P0
   - size-M
@@ -23,6 +26,9 @@ ordinal: 10000
 workflow_history:
   - at: '2026-12-30T02:05:54Z'
     status: To Do
+  - at: '2026-12-30T02:49:25Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -69,4 +75,6 @@ Contract:
 - An agent name that OSC 7501 does not allow is left out; the status is still sent.
 - Log with `logging` to standard error, which `herdr plugin log` shows. Never log prompts, titles, working directories or the raw pane list. Exit non-zero only when the status could not be read or encoded; a terminal that refuses a report is logged but is not a failure.
 - End-to-end test with a fake `herdr` and a pseudo-terminal in the normal suite; add an opt-in live test with `tools/herdr_lab.py`, like `LiveTest` in tests/test_clients.py. The sandbox refuses Unix sockets, so the coordinator runs the live test.
+
+Launched ht10: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
