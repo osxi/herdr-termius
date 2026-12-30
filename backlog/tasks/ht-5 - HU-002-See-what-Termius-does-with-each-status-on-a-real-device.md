@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-30T02:06:08Z'
+updated_date: '2026-12-30T03:10:42Z'
 field_updated_at:
-  content: '2026-12-30T02:06:08.909Z'
+  content: '2026-12-30T03:10:42.949Z'
 labels:
   - P0
   - size-S
@@ -69,4 +69,6 @@ Alert check: run this, then go to the Home Screen within 10 seconds:
     sleep 10; printf '\e]7501;state=blocked:kind=question:app=claude\e\\'; sleep 60
 
 Clean up: printf '\e]7501;state=clear\e\\'
+
+Partly observed by the human on 2026-12-29, on their own device with the plugin linked in their Herdr: the Connections screen showed "Working" while an agent worked, and no longer when it finished. The coordinator recorded what Herdr reported at that moment: `idle`, not `done`, because the agent finished in the tab that was open. No alert appeared when it finished; the human had expected a push notification. Still open: how blocked and done look, whether blocked raises an alert, two records, and the Termius version.
 <!-- SECTION:NOTES:END -->
