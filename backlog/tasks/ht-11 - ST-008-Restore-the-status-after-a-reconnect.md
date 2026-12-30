@@ -1,12 +1,15 @@
 ---
 id: HT-11
 title: '[ST-008] Restore the status after a reconnect'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht11'
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T02:53:08Z'
+updated_date: '2026-12-30T02:53:17Z'
 field_updated_at:
-  content: '2026-12-30T02:53:08.050Z'
+  content: '2026-12-30T02:53:17.858Z'
+  status: '2026-12-30T02:53:17.858Z'
+  assignee: '2026-12-30T02:53:17.858Z'
 labels:
   - P0
   - size-M
@@ -23,6 +26,9 @@ workflow_history:
     status: To Do
   - at: '2026-12-30T02:32:02Z'
     checked: {ac: [3]}
+  - at: '2026-12-30T02:53:17Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -71,4 +77,6 @@ Contract (ADR-0002):
 - macOS: run lsof only when the set of client processes changes (see the timing above).
 - Log what goes wrong, once per cause rather than every second.
 - Opt-in live test: attach after a status change, reconnect, `herdr server stop`, unlink. The coordinator runs it.
+
+Launched ht11: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
