@@ -4,6 +4,9 @@ title: '[ST-007] Show live agent status in Termius through a Herdr plugin'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:54Z'
+updated_date: '2026-12-30T02:49:14Z'
+field_updated_at:
+  content: '2026-12-30T02:49:14.421Z'
 labels:
   - P0
   - size-M
@@ -51,3 +54,19 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 - [ ] #3 The hook exits within one second and errors appear in `herdr plugin log`
 - [ ] #4 Linking needs no other setup
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Approved by the human on 2026-12-29: workers for HT-10, HT-11, HT-12 and HT-14 (Claude, Sonnet, medium, at most 2 at once).
+
+Contract:
+- Manifest: id `herdr-termius`, `min_herdr_version = "0.9.5"`, `platforms = ["linux", "macos"]`, hook command `["python3", "-m", "herdr_termius.main"]`. Herdr runs hooks in the plugin directory, without a shell, and passes HERDR_BIN_PATH, HERDR_SOCKET_PATH and HERDR_PLUGIN_STATE_DIR.
+- `herdr_termius/herdr.py`: read `herdr pane list` through HERDR_BIN_PATH with a timeout. JSON: `result.panes[]`, each with `agent_status` and, only when there is one, `agent`. If reading fails, send nothing: missing is better than wrong.
+- `main.py`: read panes, `summarize`, `encode`, `find_clients(HERDR_SOCKET_PATH)`, `send` to each. HT-11 and HT-12 reuse this step, so keep it callable as one function.
+- Order (criterion 2): take a file lock, one per session, in HERDR_PLUGIN_STATE_DIR, and only then read the panes. The last hook to hold it then sees the newest state. Bound the wait so the hook still ends within one second. The lock file holds no data.
+- Blocked is always sent with `kind=question`: Herdr does not say why an agent is blocked. HT-5 confirms how it looks.
+- An agent name that OSC 7501 does not allow is left out; the status is still sent.
+- Log with `logging` to standard error, which `herdr plugin log` shows. Never log prompts, titles, working directories or the raw pane list. Exit non-zero only when the status could not be read or encoded; a terminal that refuses a report is logged but is not a failure.
+- End-to-end test with a fake `herdr` and a pseudo-terminal in the normal suite; add an opt-in live test with `tools/herdr_lab.py`, like `LiveTest` in tests/test_clients.py. The sandbox refuses Unix sockets, so the coordinator runs the live test.
+<!-- SECTION:NOTES:END -->

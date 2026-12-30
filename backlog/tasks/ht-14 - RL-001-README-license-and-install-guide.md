@@ -4,6 +4,9 @@ title: '[RL-001] README, license and install guide'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:56Z'
+updated_date: '2026-12-30T02:49:15Z'
+field_updated_at:
+  content: '2026-12-30T02:49:15.367Z'
 labels:
   - P2
   - size-S
@@ -48,3 +51,9 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 - [ ] #3 It says plainly that there are no alerts while iOS has suspended Termius
 - [ ] #4 Following the README from a clean checkout gives a working plugin on Linux
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Decided by the human on 2026-12-29: the LICENSE copyright line is `Copyright (c) 2026 osxi`.
+<!-- SECTION:NOTES:END -->
