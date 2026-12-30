@@ -1,12 +1,15 @@
 ---
 id: HT-12
 title: '[ST-009] Clear the status when agents or panes go away'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht12'
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T03:01:27Z'
+updated_date: '2026-12-30T03:01:37Z'
 field_updated_at:
-  content: '2026-12-30T03:01:27.087Z'
+  content: '2026-12-30T03:01:37.325Z'
+  status: '2026-12-30T03:01:37.325Z'
+  assignee: '2026-12-30T03:01:37.325Z'
 labels:
   - P1
   - size-S
@@ -20,6 +23,9 @@ ordinal: 12000
 workflow_history:
   - at: '2026-12-30T02:05:55Z'
     status: To Do
+  - at: '2026-12-30T03:01:37Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -65,4 +71,6 @@ So this is mostly manifest entries that run `python3 -m herdr_termius.main`; `re
 After detaching, nothing may be written: the terminal then belongs to the shell, and ADR-0001 allows only terminals of Herdr clients. List under Known limitations (docstring of main.py) what can stay visible: by the OSC 7501 specification the terminal drops working and blocked when the program exits or a new prompt appears, if it can tell, but keeps done.
 Opt-in live test: close a pane, a tab and a workspace with a blocked agent, and release an agent; each ends in `state=clear`. The coordinator runs it.
 Files: herdr-plugin.toml, main.py docstring, tests/test_main.py. HT-14 runs in parallel and owns README.md, LICENSE, CHANGELOG.md and CREDITS.md.
+
+Launched ht12: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
