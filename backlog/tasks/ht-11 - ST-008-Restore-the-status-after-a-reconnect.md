@@ -1,15 +1,15 @@
 ---
 id: HT-11
 title: '[ST-008] Restore the status after a reconnect'
-status: In Progress
+status: Done
 assignee:
   - '@ht11'
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T02:53:17Z'
+updated_date: '2026-12-30T03:01:26Z'
 field_updated_at:
-  content: '2026-12-30T02:53:17.858Z'
-  status: '2026-12-30T02:53:17.858Z'
+  status: '2026-12-30T03:01:26.558Z'
   assignee: '2026-12-30T02:53:17.858Z'
+  content: '2026-12-30T03:01:26.558Z'
 labels:
   - P0
   - size-M
@@ -29,6 +29,10 @@ workflow_history:
   - at: '2026-12-30T02:53:17Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T03:01:26Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -55,8 +59,8 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Within two seconds of attaching, the client tty receives the current combined status
-- [ ] #2 No extra process is left after the Herdr server stops
+- [x] #1 Within two seconds of attaching, the client tty receives the current combined status
+- [x] #2 No extra process is left after the Herdr server stops
 - [x] #3 The accepted record from ST-001 is linked here before work starts
 <!-- AC:END -->
 
@@ -80,3 +84,9 @@ Contract (ADR-0002):
 
 Launched ht11: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+herdr_termius/watcher.py: one process per Herdr server, started by the startup hook and by status changes; it reports to each new client and tries a refused one again for up to 10 looks. Checked by unit and end-to-end tests, check --full on the merge, and live by the coordinator in lab Herdr 0.9.5: 14 of 14 reconnects at full speed got the right status in at most 1.01 s, 7 of 7 at 15 kB/s in at most 2.0 s; the watcher went 0.24 s after a server stop, 0.57 s after SIGKILL, 2.3 s after disabling once a client attached; one per session; about 1.4% of one core while idle with two sessions. Not verified: live handoff between Herdr versions, macOS (HT-15), a phone (HT-13).
+<!-- SECTION:FINAL_SUMMARY:END -->

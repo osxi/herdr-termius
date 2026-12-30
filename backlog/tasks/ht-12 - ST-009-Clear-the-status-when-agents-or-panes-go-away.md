@@ -4,9 +4,9 @@ title: '[ST-009] Clear the status when agents or panes go away'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T02:49:14Z'
+updated_date: '2026-12-30T03:01:27Z'
 field_updated_at:
-  content: '2026-12-30T02:49:14.886Z'
+  content: '2026-12-30T03:01:27.087Z'
 labels:
   - P1
   - size-S
@@ -55,4 +55,14 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 <!-- SECTION:NOTES:BEGIN -->
 Linking into the human's own Herdr is approved for after HT-10, HT-11 and HT-12 are merged and tested in the lab (2026-12-29).
+
+Contract. The coordinator logged the hooks in a lab Herdr 0.9.5:
+- Closing a pane runs only `pane.closed`. An exiting shell or agent runs `pane.agent_status_changed` and `pane.agent_detected` (and `pane.exited` for the shell).
+- **Closing a tab runs only `tab.closed`, and closing a workspace only `workspace.closed`; neither runs `pane.closed`.** Add both hooks to those in the scope, or a closed tab leaves its status behind.
+- When any of these hooks runs, `herdr pane list` no longer shows the agent that went away.
+
+So this is mostly manifest entries that run `python3 -m herdr_termius.main`; `report()` already sends `clear` when no agents remain. Add no new logic without a failing test that needs it.
+After detaching, nothing may be written: the terminal then belongs to the shell, and ADR-0001 allows only terminals of Herdr clients. List under Known limitations (docstring of main.py) what can stay visible: by the OSC 7501 specification the terminal drops working and blocked when the program exits or a new prompt appears, if it can tell, but keeps done.
+Opt-in live test: close a pane, a tab and a workspace with a blocked agent, and release an agent; each ends in `state=clear`. The coordinator runs it.
+Files: herdr-plugin.toml, main.py docstring, tests/test_main.py. HT-14 runs in parallel and owns README.md, LICENSE, CHANGELOG.md and CREDITS.md.
 <!-- SECTION:NOTES:END -->

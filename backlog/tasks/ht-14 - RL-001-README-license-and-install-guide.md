@@ -4,9 +4,9 @@ title: '[RL-001] README, license and install guide'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:56Z'
-updated_date: '2026-12-30T02:49:15Z'
+updated_date: '2026-12-30T03:01:27Z'
 field_updated_at:
-  content: '2026-12-30T02:49:15.367Z'
+  content: '2026-12-30T03:01:27.597Z'
 labels:
   - P2
   - size-S
@@ -56,4 +56,17 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 <!-- SECTION:NOTES:BEGIN -->
 Decided by the human on 2026-12-29: the LICENSE copyright line is `Copyright (c) 2026 osxi`.
+
+Contract:
+- Files: README.md, LICENSE (MIT), CHANGELOG.md, CREDITS.md if needed. HT-12 runs in parallel and owns the manifest and code; do not change them.
+- Versions: Herdr 0.9.5; Termius for iOS 8.2.0 (first with OSC 7501); Python 3.9 as `python3` on the PATH of the Herdr server; Linux. The manifest lists macOS, but nobody has run it on a Mac yet: say so.
+- Install: `herdr plugin install osxi/herdr-termius` works only once the repository is public, which is not decided. Put a checkout with `herdr plugin link <directory>` first and mark the other as for after publication. No other setup. Nothing shows until an agent changes status once after linking; that also starts the watcher.
+- Check: `herdr plugin log list --plugin herdr-termius`. A running watcher appears there as running; that is normal.
+- Remove: `herdr plugin unlink herdr-termius` (linked) or `herdr plugin uninstall herdr-termius` (installed). The watcher ends within about 35 s.
+- What it shows: one status per connection for the whole session, in the order blocked, working, done, idle; `clear` when no agents remain. The agent name appears only when one kind of agent holds that status.
+- Privacy: only the status and the agent name go to the terminal; no network, no account, no telemetry; lock files only, without data.
+- Known limits: the docstrings of main.py, watcher.py and clients.py, CDR-0001 and docs/product/vision.md (Non-goals) have them. Pick those a user would notice, first of all: no alerts while iOS has suspended Termius. After detaching from Herdr, an old status can stay until the connection closes.
+- What Termius shows has not been confirmed on a device by this project (HT-5): do not claim it, and add no screenshots.
+- CHANGELOG.md starts with `## Unreleased`; the rules are in .ravdo/docs/process/checks.md. No release date or version section yet.
+- Plain, short sentences for someone who does not know this project. Link to docs/ for reasons instead of repeating them.
 <!-- SECTION:NOTES:END -->
