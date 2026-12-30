@@ -1,12 +1,15 @@
 ---
 id: HT-8
 title: '[ST-005] Find the right Herdr client terminals'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht8'
 created_date: '2026-12-30T02:05:53Z'
-updated_date: '2026-12-30T02:32:02Z'
+updated_date: '2026-12-30T02:32:19Z'
 field_updated_at:
-  content: '2026-12-30T02:32:02.831Z'
+  content: '2026-12-30T02:32:19.664Z'
+  status: '2026-12-30T02:32:19.664Z'
+  assignee: '2026-12-30T02:32:19.664Z'
 labels:
   - P1
   - size-M
@@ -20,6 +23,9 @@ ordinal: 8000
 workflow_history:
   - at: '2026-12-30T02:05:53Z'
     status: To Do
+  - at: '2026-12-30T02:32:19Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -66,4 +72,6 @@ Findings from HT-3 (observed, Herdr 0.9.5, Linux):
 
 Live run: use `tools/herdr_lab.py`, never the running Herdr. If the sandbox prevents it, say so in the handoff and the coordinator runs it.
 Files: herdr_termius/clients.py, tests/test_clients.py. Leave writer.py to HT-9.
+
+Launched ht8: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
