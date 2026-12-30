@@ -7,6 +7,10 @@ Known limitations:
 - A hook that waits too long for another one, or for Herdr, sends nothing; the next status change
   corrects it.
 - The time limit uses SIGALRM, so `report` runs only in a process's main thread.
+- Detaching from Herdr sends nothing: the terminal then belongs to the shell, and only terminals of
+  Herdr clients are written to (ADR-0001). The last status can stay visible. By the OSC 7501
+  specification the terminal drops working and blocked when the program exits or a new prompt
+  appears, if it can tell, but keeps done.
 """
 
 import contextlib

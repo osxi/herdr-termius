@@ -10,6 +10,28 @@ platforms = ["linux", "macos"]
 on = "pane.agent_status_changed"
 command = ["python3", "-m", "herdr_termius.main"]
 
+# An agent can go away without a status change. Closing a tab or a workspace runs no `pane.closed`.
+
+[[events]]
+on = "pane.closed"
+command = ["python3", "-m", "herdr_termius.main"]
+
+[[events]]
+on = "pane.exited"
+command = ["python3", "-m", "herdr_termius.main"]
+
+[[events]]
+on = "pane.agent_detected"
+command = ["python3", "-m", "herdr_termius.main"]
+
+[[events]]
+on = "tab.closed"
+command = ["python3", "-m", "herdr_termius.main"]
+
+[[events]]
+on = "workspace.closed"
+command = ["python3", "-m", "herdr_termius.main"]
+
 # The watcher restores the status after a reconnect (ADR-0002). One runs per server; a start that
 # finds another exits. The event covers a server that was already running at install.
 [[startup]]

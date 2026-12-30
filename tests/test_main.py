@@ -22,6 +22,14 @@ from herdr_termius import main
 
 ROOT = Path(__file__).resolve().parent.parent
 HOOK = [sys.executable, "-m", "herdr_termius.main"]
+# The events after which an agent may be gone. Closing a tab or a workspace runs only its own.
+GONE = (
+    "pane.closed",
+    "pane.exited",
+    "pane.agent_detected",
+    "tab.closed",
+    "workspace.closed",
+)
 LIVE = os.environ.get("HERDR_TERMIUS_LIVE") and shutil.which("herdr")
 
 
@@ -256,7 +264,47 @@ class ManifestTest(Session):
             manifest["events"][0],
             {"on": "pane.agent_status_changed", "command": ["python3", "-m", "herdr_termius.main"]},
         )
-        self.assertEqual(len(manifest["events"]), 2)  # the other starts the watcher
+        hook = ["python3", "-m", "herdr_termius.main"]
+        for event in GONE:
+            self.assertIn({"on": event, "command": hook}, manifest["events"])
+        self.assertEqual(len(manifest["events"]), 2 + len(GONE))  # one starts the watcher
+
+    def hook_for(self, event):
+        """Run what the manifest names for `event` to send the status."""
+        (command,) = (
+            entry["command"]
+            for entry in self.manifest()["events"]
+            if entry["on"] == event and entry["command"][-1] == "herdr_termius.main"
+        )
+        self.assertEqual(self.hook(command), (0, ""))
+
+    def test_closing_a_blocked_pane_updates_the_status_within_two_seconds(self):
+        for event in ("pane.closed", "tab.closed", "workspace.closed"):
+            for others, expected in (
+                ([("working", "codex")], "state=working:app=codex"),
+                ([("unknown",)], "state=clear"),  # no agent remains
+            ):
+                with self.subTest(event=event, others=others):
+                    self.panes(("blocked", "claude"), *others)
+                    self.hook_for("pane.agent_status_changed")
+                    self.assertEqual(
+                        self.received(), report("state=blocked:kind=question:app=claude")
+                    )
+                    self.panes(*others)
+                    start = time.monotonic()
+                    self.hook_for(event)
+                    self.assertEqual(self.received(), report(expected))
+                    self.assertLess(time.monotonic() - start, 2)
+
+    def test_an_agent_that_exits_clears_the_status(self):
+        for event in ("pane.agent_detected", "pane.exited"):
+            with self.subTest(event=event):
+                self.panes(("blocked", "claude"))
+                self.hook_for("pane.agent_status_changed")
+                self.received()
+                self.panes(("unknown",))
+                self.hook_for(event)
+                self.assertEqual(self.received(), report("state=clear"))
 
     def test_the_manifests_command_runs_in_the_plugin_directory_as_it_is(self):
         self.panes(("working", "claude"))
@@ -282,6 +330,45 @@ class LiveTest(unittest.TestCase):
                 while report(expected) not in client.output() and time.monotonic() < deadline:
                     time.sleep(0.05)
                 self.assertIn(report(expected), client.output(), lab.cli("plugin", "log", "list"))
+
+    def test_an_agent_that_goes_away_clears_the_status(self):
+        from tools.herdr_lab import Lab
+
+        with Lab() as lab:
+            client = lab.attach()
+            lab.cli("plugin", "link", str(ROOT))
+            first = lab.panes()[0]["pane_id"]
+
+            def create(*args):
+                before = {pane["pane_id"] for pane in lab.panes()}
+                lab.cli(*args)
+                (new,) = (pane for pane in lab.panes() if pane["pane_id"] not in before)
+                return new
+
+            def blocked_then_gone(pane, *args):
+                for expected, action in (
+                    (
+                        "state=blocked:kind=question:app=claude",
+                        lambda: lab.report(pane, "claude", "blocked"),
+                    ),
+                    ("state=clear", lambda: lab.cli(*args)),
+                ):
+                    mark = len(client.output())
+                    action()
+                    deadline = time.monotonic() + 2
+                    while report(expected) not in client.output()[mark:]:
+                        if time.monotonic() >= deadline:
+                            self.fail(f"{args}: no {expected}\n{lab.cli('plugin', 'log', 'list')}")
+                        time.sleep(0.05)
+
+            pane = create("pane", "split", first, "--direction", "right")["pane_id"]
+            blocked_then_gone(pane, "pane", "close", pane)
+            new = create("tab", "create")
+            blocked_then_gone(new["pane_id"], "tab", "close", new["tab_id"])
+            new = create("workspace", "create")
+            blocked_then_gone(new["pane_id"], "workspace", "close", new["workspace_id"])
+            release = ("pane", "release-agent", first, "--source", "lab", "--agent", "claude")
+            blocked_then_gone(first, *release)
 
 
 if __name__ == "__main__":
