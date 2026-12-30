@@ -4,8 +4,9 @@ A [Herdr](https://herdr.dev) plugin that sends the status of your coding agents 
 [Termius](https://termius.com) on iPhone or iPad. It is meant to let you see when an agent waits for
 you or has finished, without opening each pane.
 
-The plugin sends the status with OSC 7501, a terminal sequence for program status. This project has
-not yet confirmed on a device what Termius shows for it.
+The plugin sends the status with OSC 7501, a terminal sequence for program status. On a real device,
+the Connections screen in Termius showed "Working" while an agent worked. How the other statuses look
+there has not been confirmed yet.
 
 **There are no alerts while iOS has suspended Termius.** iOS usually stops Termius 20 to 30 seconds
 after it goes to the background. This plugin cannot reach your phone after that. It is not a push
@@ -68,7 +69,7 @@ this list wins:
 | --- | --- |
 | `blocked` | An agent waits for you. |
 | `working` | An agent is working. |
-| `done` | An agent has finished. |
+| `done` | An agent has finished and you have not looked at it yet. |
 | `idle` | An agent is doing nothing. |
 
 When no agents remain, the plugin sends `clear`, which removes the status. The agent's name is sent
@@ -87,6 +88,8 @@ only when one kind of agent holds that status.
 
 - No alerts while iOS has suspended Termius (see above).
 - After you detach from Herdr, an old status can stay until the connection closes.
+- An agent that finishes in the Herdr tab you have open is reported as `idle`, not `done`, unless
+  Herdr knows that you have looked away. Herdr decides this, and the plugin passes it on.
 - Herdr does not say why an agent is blocked, so a permission request is reported as a question.
 - A status can get lost on a slow connection with much output. The next status change corrects it.
   The same applies if a new client cannot be reached within about 10 seconds.
