@@ -1,12 +1,15 @@
 ---
 id: HT-14
 title: '[RL-001] README, license and install guide'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht14'
 created_date: '2026-12-30T02:05:56Z'
-updated_date: '2026-12-30T03:01:27Z'
+updated_date: '2026-12-30T03:01:47Z'
 field_updated_at:
-  content: '2026-12-30T03:01:27.597Z'
+  content: '2026-12-30T03:01:47.158Z'
+  status: '2026-12-30T03:01:47.158Z'
+  assignee: '2026-12-30T03:01:47.158Z'
 labels:
   - P2
   - size-S
@@ -20,6 +23,9 @@ ordinal: 14000
 workflow_history:
   - at: '2026-12-30T02:05:56Z'
     status: To Do
+  - at: '2026-12-30T03:01:47Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -69,4 +75,6 @@ Contract:
 - What Termius shows has not been confirmed on a device by this project (HT-5): do not claim it, and add no screenshots.
 - CHANGELOG.md starts with `## Unreleased`; the rules are in .ravdo/docs/process/checks.md. No release date or version section yet.
 - Plain, short sentences for someone who does not know this project. Link to docs/ for reasons instead of repeating them.
+
+Launched ht14: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
