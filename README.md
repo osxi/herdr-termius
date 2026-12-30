@@ -5,8 +5,8 @@ A [Herdr](https://herdr.dev) plugin that sends the status of your coding agents 
 you or has finished, without opening each pane.
 
 The plugin sends the status with OSC 7501, a terminal sequence for program status. On a real device,
-the Connections screen in Termius showed "Working" while an agent worked, and a notification appeared
-when it finished. The other statuses have not been confirmed on a device yet.
+the Connections screen in Termius showed "Working" while an agent worked, and notifications
+appeared when it finished and when it was waiting for an answer.
 
 **There are no alerts while iOS has suspended Termius.** iOS usually stops Termius 20 to 30 seconds
 after it goes to the background. This plugin cannot reach your phone after that. It is not a push
