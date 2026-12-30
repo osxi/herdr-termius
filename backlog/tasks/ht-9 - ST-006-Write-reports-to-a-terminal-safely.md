@@ -4,6 +4,9 @@ title: '[ST-006] Write reports to a terminal safely'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:54Z'
+updated_date: '2026-12-30T02:32:03Z'
+field_updated_at:
+  content: '2026-12-30T02:32:03.287Z'
 labels:
   - P1
   - size-S
@@ -48,3 +51,13 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 - [ ] #2 Paths that are not a tty owned by the user are refused
 - [ ] #3 Each report is sent with exactly one write call
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Interface (fixed, HT-10 builds on it): `send(tty: str, report: bytes, timeout: float = 0.1) -> bool` in `herdr_termius/writer.py`. True when the whole report was written. Expected failures (refused path, full or vanished tty) return False and are logged with the standard `logging` module; they do not raise.
+
+CDR-0001 applies: retry a refused write until the timeout. Criterion 3 has one exception: when a write is cut short, send only the missing rest within the same limit.
+Check the opened descriptor (fstat, isatty), not just the path, so that nothing can be swapped in between. Open with O_WRONLY | O_NOCTTY | O_NONBLOCK, plus O_NOFOLLOW.
+Files: herdr_termius/writer.py, tests/test_writer.py. Leave clients.py to HT-8.
+<!-- SECTION:NOTES:END -->

@@ -7,12 +7,12 @@ when to write one: `.ravdo/docs/process/records.md`.
 ## Architecture decisions
 
 - [ADR-0001: Stack and layers](adr/0001-stack-and-layers.md) (accepted)
-- [ADR-0002: Watch for new clients to restore status](adr/0002-watch-for-new-clients-to-restore-status.md) (proposed; waiting on the human)
+- [ADR-0002: Watch for new clients to restore status](adr/0002-watch-for-new-clients-to-restore-status.md) (accepted)
 
 
 ## Change decisions
 
-- [CDR-0001: Keep the direct write to the client tty](cdr/0001-keep-the-direct-write-to-the-client-tty.md) (proposed; waiting on the human)
+- [CDR-0001: Keep the direct write to the client tty](cdr/0001-keep-the-direct-write-to-the-client-tty.md) (accepted)
 
 
 ## Change implementation records

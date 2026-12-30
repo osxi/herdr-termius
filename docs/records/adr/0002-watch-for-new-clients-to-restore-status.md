@@ -2,12 +2,12 @@
 id: decision-adr-2
 title: 'ADR-0002: Watch for new clients to restore status'
 date: '2026-12-29'
-status: proposed
+status: accepted
 ---
 
 # ADR-0002: Watch for new clients to restore status
 
-Status: proposed
+Status: accepted
 
 **Context.** Phones reconnect often, and Termius shows nothing until an agent changes status. No Herdr
 hook runs when a client attaches; the spike checked all of them. Evidence:
@@ -38,4 +38,5 @@ another way to list clients (HT-8), and starting `ps` every second may cost more
 
 **Links.** HT-3 (spike), HT-8 (finding clients), HT-11 (implementation), ADR-0001.
 
-**Acceptance.** Pending human review.
+**Acceptance.** Accepted by the human on 2026-12-29 when asked in the working session, with the
+risks above stated. Implementation: HT-11. No new follow-up tasks.

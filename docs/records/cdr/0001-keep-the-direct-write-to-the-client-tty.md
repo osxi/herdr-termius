@@ -2,12 +2,12 @@
 id: decision-cdr-1
 title: 'CDR-0001: Keep the direct write to the client tty'
 date: '2026-12-29'
-status: proposed
+status: accepted
 ---
 
 # CDR-0001: Keep the direct write to the client tty
 
-Status: proposed
+Status: accepted
 
 **Context.** ADR-0001 writes reports straight to the Herdr client's tty and left open how often that
 garbles the screen. The spike sent 65,604 reports during heavy output; 56,760 arrived and none landed
@@ -37,4 +37,5 @@ problem there reopens this decision for macOS.
 
 **Links.** HT-4 (spike), HT-9 (writer), HT-15 (macOS), ADR-0001.
 
-**Acceptance.** Pending human review.
+**Acceptance.** Accepted by the human on 2026-12-29 when asked in the working session, with the
+risks above stated. Implementation: HT-9; macOS check: HT-15. No new follow-up tasks.

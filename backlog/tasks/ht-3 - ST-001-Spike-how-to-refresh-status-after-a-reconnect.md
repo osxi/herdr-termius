@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-30T02:05:51Z'
-updated_date: '2026-12-30T02:26:53Z'
+updated_date: '2026-12-30T02:32:01Z'
 field_updated_at:
   status: '2026-12-30T02:26:53.551Z'
   assignee: '2026-12-30T02:23:53.862Z'
-  content: '2026-12-30T02:26:53.551Z'
+  content: '2026-12-30T02:32:01.448Z'
 labels:
   - P0
   - size-S
@@ -69,6 +69,8 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 <!-- SECTION:NOTES:BEGIN -->
 Done inline by the coordinator (Claude, Opus 5.6).
+
+ADR-0002 accepted by the human on 2026-12-29. Implementation: HT-11.
 <!-- SECTION:NOTES:END -->
 
 ## Final Summary

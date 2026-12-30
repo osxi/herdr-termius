@@ -4,6 +4,9 @@ title: '[ST-008] Restore the status after a reconnect'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:55Z'
+updated_date: '2026-12-30T02:32:02Z'
+field_updated_at:
+  content: '2026-12-30T02:32:02.390Z'
 labels:
   - P0
   - size-M
@@ -18,6 +21,8 @@ ordinal: 11000
 workflow_history:
   - at: '2026-12-30T02:05:55Z'
     status: To Do
+  - at: '2026-12-30T02:32:02Z'
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -46,5 +51,11 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 <!-- AC:BEGIN -->
 - [ ] #1 Within two seconds of attaching, the client tty receives the current combined status
 - [ ] #2 No extra process is left after the Herdr server stops
-- [ ] #3 The accepted record from ST-001 is linked here before work starts
+- [x] #3 The accepted record from ST-001 is linked here before work starts
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Accepted record from ST-001: ADR-0002 (docs/records/adr/0002-watch-for-new-clients-to-restore-status.md).
+<!-- SECTION:NOTES:END -->
