@@ -1,12 +1,15 @@
 ---
 id: HT-9
 title: '[ST-006] Write reports to a terminal safely'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht9'
 created_date: '2026-12-30T02:05:54Z'
-updated_date: '2026-12-30T02:32:03Z'
+updated_date: '2026-12-30T02:32:29Z'
 field_updated_at:
-  content: '2026-12-30T02:32:03.287Z'
+  content: '2026-12-30T02:32:29.499Z'
+  status: '2026-12-30T02:32:29.498Z'
+  assignee: '2026-12-30T02:32:29.498Z'
 labels:
   - P1
   - size-S
@@ -21,6 +24,9 @@ ordinal: 9000
 workflow_history:
   - at: '2026-12-30T02:05:54Z'
     status: To Do
+  - at: '2026-12-30T02:32:29Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -60,4 +66,6 @@ Interface (fixed, HT-10 builds on it): `send(tty: str, report: bytes, timeout: f
 CDR-0001 applies: retry a refused write until the timeout. Criterion 3 has one exception: when a write is cut short, send only the missing rest within the same limit.
 Check the opened descriptor (fstat, isatty), not just the path, so that nothing can be swapped in between. Open with O_WRONLY | O_NOCTTY | O_NONBLOCK, plus O_NOFOLLOW.
 Files: herdr_termius/writer.py, tests/test_writer.py. Leave clients.py to HT-8.
+
+Launched ht9: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
