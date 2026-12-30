@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-30T04:46:07Z'
+updated_date: '2026-12-30T12:17:41Z'
 field_updated_at:
-  content: '2026-12-30T04:46:07.632Z'
+  content: '2026-12-30T12:17:41.632Z'
 labels:
   - P0
   - size-S
@@ -81,4 +81,6 @@ Observed by the human on 2026-12-29: a notification also appeared for blocked (s
 Observed by the human on 2026-12-29: with Termius in the background for 2 minutes, a notification for blocked still appeared right away. The recording shows the only SSH connection kept acknowledging data throughout. An earlier 90-second try was disturbed and does not count. The limit of 20 to 30 seconds is therefore wrong for this device. Still open: longer times, a locked phone.
 
 Observed on 2026-12-29: test with the phone locked for 10 minutes. The only SSH connection closed 57 seconds after the wait began, and the human saw that Termius had disconnected; no notification. Next to try: the same test with Live Activities enabled in Termius, then with location tracking.
+
+Observed on 2026-12-30: with location tracking on in Termius, the connection stayed open overnight; on the host the same SSH connection was 7 h 33 min old. Still open: a notification on the locked phone with location tracking on.
 <!-- SECTION:NOTES:END -->

@@ -15,9 +15,10 @@ it cannot reach your phone when Termius no longer runs; it is not a push notific
 long iOS lets Termius run varies. In one test a notification still arrived after 2 minutes in another
 app. In another, with the phone locked, the connection closed within a minute and none arrived.
 
-Termius names two settings that may keep connections open longer: [Live Activities][live] and
-[location tracking][location]. Neither has been tested
-with this plugin.
+To keep the connection open longer, turn on [location tracking][location] in Termius. With it, one
+connection stayed open overnight, for more than 7 hours. It gives Termius access to your location and
+may use more battery. Termius also suggests [Live Activities][live], which has not been tested with
+this plugin.
 
 [live]: https://termius.com/blog/8-tips-for-using-ai-agents-on-mobile-in-termius
 [location]: https://docs.termius.com/help-center/faq/how-can-i-keep-termius-sessions-alive-in-the-background-on-ios-ipados
