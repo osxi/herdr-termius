@@ -25,6 +25,8 @@ Evidence levels: **read** (source or vendor docs), **observed** (seen on the dev
   OSC 7501 was reported as not working, without saying which part failed. (reported, ambiguous)
 - iOS usually stops Termius background activity within 20 to 30 seconds, so in-band signals cannot
   reach a phone that has been away longer. No push API for Termius was found. (read)
+  Correction, 2026-12-29: on the human's device a notification still arrived after 2 minutes in
+  another app, and the connection kept receiving data all that time. (observed, one test)
 
 ## What a plugin can use
 

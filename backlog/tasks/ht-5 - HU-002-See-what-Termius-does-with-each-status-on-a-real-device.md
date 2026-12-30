@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-30T04:20:39Z'
+updated_date: '2026-12-30T04:29:31Z'
 field_updated_at:
-  content: '2026-12-30T04:20:39.603Z'
+  content: '2026-12-30T04:29:31.041Z'
 labels:
   - P0
   - size-S
@@ -77,4 +77,6 @@ Correction, 2026-12-29: Termius has a setting "Program Status Notifications", wh
 Observed by the human on 2026-12-29: a push notification appeared on their device when an agent finished (state=done, app=claude, sent by the plugin after HT-17), with "Program Status Notifications" enabled. Still open: a notification for blocked, how blocked and idle look, two records, whether a reconnect repeats a notification, and the Termius version.
 
 Observed by the human on 2026-12-29: a notification also appeared for blocked (state=blocked, kind=question, app=claude), caused by a real question from Claude Code in Herdr; Herdr reported blocked at the same time. Still open: how blocked and idle look on the Connections screen, two records, whether a reconnect repeats a notification, longer times in the background, and the Termius version.
+
+Observed by the human on 2026-12-29: with Termius in the background for 2 minutes, a notification for blocked still appeared right away. The recording shows the only SSH connection kept acknowledging data throughout. An earlier 90-second try was disturbed and does not count. The limit of 20 to 30 seconds is therefore wrong for this device. Still open: longer times, a locked phone.
 <!-- SECTION:NOTES:END -->

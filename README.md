@@ -8,9 +8,12 @@ The plugin sends the status with OSC 7501, a terminal sequence for program statu
 the Connections screen in Termius showed "Working" while an agent worked, and notifications
 appeared when it finished and when it was waiting for an answer.
 
-**There are no alerts while iOS has suspended Termius.** iOS usually stops Termius 20 to 30 seconds
-after it goes to the background. This plugin cannot reach your phone after that. It is not a push
-notification service. For notifications before that, turn on "Program Status Notifications" in Termius.
+For notifications, turn on "Program Status Notifications" in Termius.
+
+**There are no alerts while iOS has suspended Termius.** The plugin writes to your open connection, so
+it cannot reach your phone when Termius no longer runs; it is not a push notification service. How
+long iOS lets Termius run in the background varies. In one test a notification still arrived after
+2 minutes in another app; longer times have not been tested.
 
 ## Requirements
 
