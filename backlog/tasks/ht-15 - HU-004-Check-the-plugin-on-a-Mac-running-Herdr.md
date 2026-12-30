@@ -4,6 +4,9 @@ title: '[HU-004] Check the plugin on a Mac running Herdr'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:56Z'
+updated_date: '2026-12-30T03:06:09Z'
+field_updated_at:
+  content: '2026-12-30T03:06:09.168Z'
 labels:
   - P2
   - size-S
@@ -47,3 +50,9 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 - [ ] #1 The result on macOS is recorded here
 - [ ] #2 If it was not tested or failed, macOS is removed from `platforms` in the manifest before release
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Also check on the Mac: whether reports garble the screen during heavy output (CDR-0001), and the processor time of the watcher (it runs ps every second).
+<!-- SECTION:NOTES:END -->

@@ -1,15 +1,15 @@
 ---
 id: HT-12
 title: '[ST-009] Clear the status when agents or panes go away'
-status: In Progress
+status: Done
 assignee:
   - '@ht12'
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T03:01:37Z'
+updated_date: '2026-12-30T03:06:07Z'
 field_updated_at:
-  content: '2026-12-30T03:01:37.325Z'
-  status: '2026-12-30T03:01:37.325Z'
+  status: '2026-12-30T03:06:07.717Z'
   assignee: '2026-12-30T03:01:37.325Z'
+  content: '2026-12-30T03:06:07.717Z'
 labels:
   - P1
   - size-S
@@ -26,6 +26,10 @@ workflow_history:
   - at: '2026-12-30T03:01:37Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T03:06:07Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -52,9 +56,9 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Closing the only blocked pane updates the status within two seconds
-- [ ] #2 When no agents remain, a `clear` report is sent
-- [ ] #3 What remains visible after detaching from Herdr is tested or listed under Known limitations
+- [x] #1 Closing the only blocked pane updates the status within two seconds
+- [x] #2 When no agents remain, a `clear` report is sent
+- [x] #3 What remains visible after detaching from Herdr is tested or listed under Known limitations
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -74,3 +78,9 @@ Files: herdr-plugin.toml, main.py docstring, tests/test_main.py. HT-14 runs in p
 
 Launched ht12: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Five more hooks (pane.closed, pane.exited, pane.agent_detected, tab.closed, workspace.closed) send the status again, so an agent that goes away no longer leaves its status behind. Tab and workspace hooks were added to the scope: Herdr runs no pane.closed for them. Checked by end-to-end tests, check --full on the merge, and live by the coordinator in lab Herdr 0.9.5: closing a blocked pane, tab and workspace and releasing an agent each ended in clear within two seconds. After detaching, a status can stay visible; that is listed under Known limitations and not tested on a device.
+<!-- SECTION:FINAL_SUMMARY:END -->

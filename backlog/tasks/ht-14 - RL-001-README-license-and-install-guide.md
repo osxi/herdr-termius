@@ -1,15 +1,15 @@
 ---
 id: HT-14
 title: '[RL-001] README, license and install guide'
-status: In Progress
+status: Done
 assignee:
   - '@ht14'
 created_date: '2026-12-30T02:05:56Z'
-updated_date: '2026-12-30T03:01:47Z'
+updated_date: '2026-12-30T03:06:08Z'
 field_updated_at:
-  content: '2026-12-30T03:01:47.158Z'
-  status: '2026-12-30T03:01:47.158Z'
+  status: '2026-12-30T03:06:08.173Z'
   assignee: '2026-12-30T03:01:47.158Z'
+  content: '2026-12-30T03:06:08.173Z'
 labels:
   - P2
   - size-S
@@ -26,6 +26,10 @@ workflow_history:
   - at: '2026-12-30T03:01:47Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T03:06:08Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -52,10 +56,10 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 `LICENSE` is MIT and `CREDITS.md` is up to date
-- [ ] #2 The README states the minimum Herdr, Termius and Python versions
-- [ ] #3 It says plainly that there are no alerts while iOS has suspended Termius
-- [ ] #4 Following the README from a clean checkout gives a working plugin on Linux
+- [x] #1 `LICENSE` is MIT and `CREDITS.md` is up to date
+- [x] #2 The README states the minimum Herdr, Termius and Python versions
+- [x] #3 It says plainly that there are no alerts while iOS has suspended Termius
+- [x] #4 Following the README from a clean checkout gives a working plugin on Linux
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -78,3 +82,9 @@ Contract:
 
 Launched ht14: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+README.md, MIT LICENSE (osxi) and CHANGELOG.md. Checked with check --full on the merge; the coordinator followed the README from a clean clone in lab Herdr 0.9.5 on Linux: link, first status, log, reconnect, unlink (watcher gone after 31 s) and linking again all matched the text. The test suite also passed on Python 3.9.25 before HT-12 was merged. Not verified: herdr plugin install (needs a public repository), macOS (HT-15), what Termius shows (HT-5).
+<!-- SECTION:FINAL_SUMMARY:END -->

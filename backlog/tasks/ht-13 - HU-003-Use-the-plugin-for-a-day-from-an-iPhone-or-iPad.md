@@ -4,6 +4,9 @@ title: '[HU-003] Use the plugin for a day from an iPhone or iPad'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:55Z'
+updated_date: '2026-12-30T03:06:08Z'
+field_updated_at:
+  content: '2026-12-30T03:06:08.696Z'
 labels:
   - P1
   - size-S
@@ -49,3 +52,9 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 - [ ] #3 Any screen glitch or wrong status is recorded or filed as a task
 - [ ] #4 It is recorded whether push alerts should be planned next
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Ready to try once the plugin is linked: README.md, Install and Check. Look at the reconnects in particular, and at what stays visible after you detach from Herdr.
+<!-- SECTION:NOTES:END -->
