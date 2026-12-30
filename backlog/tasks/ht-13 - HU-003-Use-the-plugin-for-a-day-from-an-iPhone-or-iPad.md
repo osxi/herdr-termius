@@ -4,9 +4,9 @@ title: '[HU-003] Use the plugin for a day from an iPhone or iPad'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-30T03:11:31Z'
+updated_date: '2026-12-30T03:34:17Z'
 field_updated_at:
-  content: '2026-12-30T03:11:31.880Z'
+  content: '2026-12-30T03:34:17.233Z'
 labels:
   - P1
   - size-S
@@ -59,4 +59,6 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 Ready to try once the plugin is linked: README.md, Install and Check. Look at the reconnects in particular, and at what stays visible after you detach from Herdr.
 
 Decided by the human on 2026-12-29: no push alerts for now; they stay a non-goal. Also decided: keep Herdr's idle for an agent that finishes in the open tab instead of turning it into done. Reconsider either one here after a day of use.
+
+Later on 2026-12-29 the human changed the second decision above: working to idle now counts as done (CDR-0002, HT-17).
 <!-- SECTION:NOTES:END -->

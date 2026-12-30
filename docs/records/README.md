@@ -13,6 +13,7 @@ when to write one: `.ravdo/docs/process/records.md`.
 ## Change decisions
 
 - [CDR-0001: Keep the direct write to the client tty](cdr/0001-keep-the-direct-write-to-the-client-tty.md) (accepted)
+- [CDR-0002: Count an agent that stops working as done](cdr/0002-count-an-agent-that-stops-working-as-done.md) (accepted)
 
 
 ## Change implementation records
