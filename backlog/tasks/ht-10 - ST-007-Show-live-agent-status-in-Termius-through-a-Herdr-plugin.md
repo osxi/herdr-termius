@@ -1,15 +1,15 @@
 ---
 id: HT-10
 title: '[ST-007] Show live agent status in Termius through a Herdr plugin'
-status: In Progress
+status: Done
 assignee:
   - '@ht10'
 created_date: '2026-12-30T02:05:54Z'
-updated_date: '2026-12-30T02:49:25Z'
+updated_date: '2026-12-30T02:53:07Z'
 field_updated_at:
-  content: '2026-12-30T02:49:25.212Z'
-  status: '2026-12-30T02:49:25.212Z'
+  status: '2026-12-30T02:53:07.601Z'
   assignee: '2026-12-30T02:49:25.212Z'
+  content: '2026-12-30T02:53:07.602Z'
 labels:
   - P0
   - size-M
@@ -29,6 +29,10 @@ workflow_history:
   - at: '2026-12-30T02:49:25Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-30T02:53:07Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -55,10 +59,10 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 After `herdr plugin link`, a real status change writes the expected report to the client tty within two seconds
-- [ ] #2 Two hooks running at once leave the newest status in place
-- [ ] #3 The hook exits within one second and errors appear in `herdr plugin log`
-- [ ] #4 Linking needs no other setup
+- [x] #1 After `herdr plugin link`, a real status change writes the expected report to the client tty within two seconds
+- [x] #2 Two hooks running at once leave the newest status in place
+- [x] #3 The hook exits within one second and errors appear in `herdr plugin log`
+- [x] #4 Linking needs no other setup
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -78,3 +82,9 @@ Contract:
 
 Launched ht10: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+herdr-plugin.toml, herdr_termius/herdr.py and main.py: on pane.agent_status_changed the hook takes a per-session lock, reads the panes and sends one combined status to each client terminal. Checked by unit and end-to-end tests, check --full on the merge, and live by the coordinator in lab Herdr 0.9.5: linking needed no other setup; 12 changes arrived in 30 to 51 ms; after 30 changes in 0.15 s both clients held the newest status; a named session stayed separate; 43 hooks took at most 396 ms; a blocked lock ended the hook in 831 ms with the error in the plugin log. Not verified: a phone (HT-5), macOS (HT-15). Reachable with herdr plugin link; not yet linked in the human's Herdr.
+<!-- SECTION:FINAL_SUMMARY:END -->
