@@ -17,8 +17,8 @@ app. In another, with the phone locked, the connection closed within a minute an
 
 To keep the connection open longer, turn on [location tracking][location] in Termius. With it, one
 connection stayed open overnight, for more than 7 hours. It gives Termius access to your location and
-may use more battery. Termius also suggests [Live Activities][live], which has not been tested with
-this plugin.
+may use more battery. Termius also suggests [Live Activities][live]. That was on in all these tests,
+which used Termius 8.3.0, and did not keep the connection open on the locked phone by itself.
 
 [live]: https://termius.com/blog/8-tips-for-using-ai-agents-on-mobile-in-termius
 [location]: https://docs.termius.com/help-center/faq/how-can-i-keep-termius-sessions-alive-in-the-background-on-ios-ipados

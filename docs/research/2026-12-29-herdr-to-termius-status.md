@@ -32,8 +32,10 @@ Evidence levels: **read** (source or vendor docs), **observed** (seen on the dev
 - Termius says that Live Activities keep sessions alive in the background, and that location tracking
   makes interruptions less likely. (read)
 - With location tracking on, the human's Termius stayed connected overnight: the same SSH connection
-  was still open after 7 hours and 33 minutes. (observed on 2026-12-30, one night) Live Activities
-  were not tested, and neither was a notification after such a long time.
+  was still open after 7 hours and 33 minutes. (observed on 2026-12-30, one night) A
+  notification after such a long time was not tested.
+- Live Activities, with "More Frequent Updates", were on in these tests, in Termius 8.3.0. (reported)
+  By themselves they did not keep the connection open on the locked phone.
 
 ## What a plugin can use
 
