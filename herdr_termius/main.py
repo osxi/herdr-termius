@@ -17,7 +17,9 @@ import os
 import signal
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
+from typing import Optional
 
 from herdr_termius.clients import find_clients
 from herdr_termius.herdr import read_panes
@@ -43,55 +45,69 @@ def report() -> bool:
     Return False, and log why, when the status could not be read or encoded. A terminal that
     refuses the report is only logged.
     """
+    return report_to(find_clients) is not None
+
+
+def report_to(find: Callable[[str], list[str]]) -> Optional[list[str]]:
+    """The locked step of `report`, for the terminals that `find(socket_path)` names.
+
+    Return those that took the whole report, or None, logged, when the status could not be read or
+    encoded. `find` runs under the lock and within the time limit.
+    """
     deadline = time.monotonic() + LIMIT
     for name in ("HERDR_SOCKET_PATH", "HERDR_PLUGIN_STATE_DIR"):
         if not os.environ.get(name):
             log.error("not run by Herdr: %s is missing", name)
-            return False
+            return None
     socket_path = os.environ["HERDR_SOCKET_PATH"]
     try:
-        lock = _lock(Path(os.environ["HERDR_PLUGIN_STATE_DIR"]), socket_path, deadline)
+        lock = lock_session(Path(os.environ["HERDR_PLUGIN_STATE_DIR"]), socket_path, deadline)
     except OSError as error:
         log.error("cannot lock the session: %s", error.strerror or error)
-        return False
+        return None
     # Read only now and send before letting go: the last to hold the lock sends the newest state.
     try:
         with _time_limit(deadline):
             panes = read_panes()
             if panes is None:
-                return False
+                return None
             summary = summarize(panes)
             agent = summary.agent if summary.agent and APP.fullmatch(summary.agent) else None
             # Herdr does not say why an agent is blocked.
             kind = "question" if summary.state == "blocked" else None
             data = encode(summary.state, agent, kind)
-            ttys = find_clients(socket_path)
+            ttys = find(socket_path)
         # Outside the time limit, which could cut a report in half. `send` has its own.
-        for tty in ttys:
-            send(tty, data, timeout=max(0, min(0.1, deadline - time.monotonic())))
+        return [
+            tty
+            for tty in ttys
+            if send(tty, data, timeout=max(0, min(0.1, deadline - time.monotonic())))
+        ]
     except _TooSlow:
         log.error("gave up: reading the status took too long")
-        return False
+        return None
     except ValueError as error:
         log.error("cannot encode the status: %s", error)
-        return False
+        return None
     finally:
         os.close(lock)
-    return True
 
 
-def _lock(folder: Path, socket_path: str, deadline: float) -> int:
-    """Take the session's lock. Return its descriptor; closing it lets go. The file stays empty."""
+def lock_session(folder: Path, socket_path: str, deadline: float, name: str = "report") -> int:
+    """Take one of the session's locks. Return its descriptor; closing it lets go.
+
+    Raise TimeoutError when it is still taken at `deadline`. The file stays empty.
+    """
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     session = hashlib.sha256(os.fsencode(os.path.realpath(socket_path))).hexdigest()[:16]
-    fd = os.open(folder / f"report-{session}.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    fd = os.open(folder / f"{name}-{session}.lock", os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     try:
         while True:
             with contextlib.suppress(BlockingIOError):
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 return fd
             if time.monotonic() + PAUSE >= deadline:
-                raise TimeoutError("another hook still holds it")
+                raise TimeoutError("another process still holds it")
             time.sleep(PAUSE)
     except OSError:
         os.close(fd)

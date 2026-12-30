@@ -1,5 +1,6 @@
 """Reading panes through a fake `herdr` command."""
 
+import json
 import tempfile
 import time
 import unittest
@@ -78,6 +79,45 @@ class ReadPanesTest(unittest.TestCase):
         command = self.answer('{"result": {"panes": []}}')
         with mock.patch.dict(herdr.os.environ, {"HERDR_BIN_PATH": command}):
             self.assertEqual(herdr.read_panes(), [])
+
+
+class ReadPluginTest(unittest.TestCase):
+    ROOT = "/srv/demo/plugin"
+    setUp = ReadPanesTest.setUp
+    fake = ReadPanesTest.fake
+    answer = ReadPanesTest.answer
+
+    def listed(self, *plugins, status=0):
+        keys = ("plugin_id", "enabled", "plugin_root")
+        listed = [dict(zip(keys, plugin)) for plugin in plugins]
+        return self.answer(json.dumps({"result": {"plugins": listed}}), status)
+
+    def read(self, command, timeout=5):
+        return herdr.read_plugin_enabled("herdr-termius", self.ROOT, command, timeout)
+
+    def test_the_plugin_enabled_with_the_same_root(self):
+        command = self.listed(("other", False, "/x"), ("herdr-termius", True, self.ROOT + "/"))
+        self.assertIs(self.read(command), True)
+
+    def test_the_plugin_disabled_removed_or_installed_elsewhere(self):
+        for plugins in (
+            [("herdr-termius", False, self.ROOT)],
+            [("herdr-termius", True, "/srv/demo/other")],
+            [],
+        ):
+            with self.subTest(plugins=plugins):
+                self.assertIs(self.read(self.listed(*plugins)), False)
+
+    def test_an_answer_that_cannot_be_read_is_neither(self):
+        for command, timeout in (
+            (lambda: self.answer("secret"), 5),
+            (lambda: self.answer('{"result": {"plugins": ["secret"]}}'), 5),
+            (lambda: self.listed(status=1), 5),
+            (lambda: self.fake("exec sleep 5"), 0.1),
+        ):
+            with self.assertLogs(LOGGER) as logs:
+                self.assertIsNone(self.read(command(), timeout))
+            self.assertNotIn("secret", "\n".join(logs.output))
 
 
 if __name__ == "__main__":
