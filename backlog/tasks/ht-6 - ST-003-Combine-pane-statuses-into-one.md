@@ -1,9 +1,15 @@
 ---
 id: HT-6
 title: '[ST-003] Combine pane statuses into one'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T02:05:52Z'
+updated_date: '2026-12-30T02:19:29Z'
+field_updated_at:
+  status: '2026-12-30T02:19:29.787Z'
+  assignee: '2026-12-30T02:19:16.880Z'
+  content: '2026-12-30T02:19:29.787Z'
 labels:
   - P1
   - size-S
@@ -17,6 +23,13 @@ ordinal: 6000
 workflow_history:
   - at: '2026-12-30T02:05:52Z'
     status: To Do
+  - at: '2026-12-30T02:19:16Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T02:19:29Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -43,7 +56,19 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Tests cover every pair of statuses and show the documented order
-- [ ] #2 No agent panes gives an explicit result meaning `clear`
-- [ ] #3 An unrecognized status is left out and does not raise an error
+- [x] #1 Tests cover every pair of statuses and show the documented order
+- [x] #2 No agent panes gives an explicit result meaning `clear`
+- [x] #3 An unrecognized status is left out and does not raise an error
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done inline by the coordinator (Claude, Opus 5.6).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Pure summarize() in herdr_termius/status.py: blocked, working, done, idle; unknown statuses and panes without an agent are left out; nothing left means CLEAR. The agent name is kept only when one agent holds the winning status, because naming one of several could be wrong. Verified by table-driven unit tests (RED captured first).
+<!-- SECTION:FINAL_SUMMARY:END -->
