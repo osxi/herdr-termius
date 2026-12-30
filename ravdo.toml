@@ -22,9 +22,12 @@ test = ""
 
 [board]
 backend = "backlog-md"
+lanes = ["plugin", "docs", "human"]
 
 [board.roadmap_categories]
 EN = "engineering"
+ST = "status in Termius"
+RL = "release"
 HU = "human check"
 
 [policy]

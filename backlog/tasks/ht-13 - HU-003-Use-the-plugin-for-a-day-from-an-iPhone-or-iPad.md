@@ -1,0 +1,51 @@
+---
+id: HT-13
+title: '[HU-003] Use the plugin for a day from an iPhone or iPad'
+status: To Do
+assignee: []
+created_date: '2026-12-30T02:05:55Z'
+labels:
+  - P1
+  - size-S
+  - lane-human
+milestone: m-3
+dependencies:
+  - HT-11
+  - HT-12
+priority: high
+type: human
+ordinal: 13000
+workflow_history:
+  - at: '2026-12-30T02:05:55Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+## Objective
+Judge whether the first version is useful and stays out of the way.
+
+## Why (user value)
+Tests can prove the bytes, not the experience.
+
+## Scope
+Normal work with Claude and Codex in Herdr over Termius, including reconnects.
+
+## Out of scope
+New features; file follow-ups instead.
+
+## Verification
+Record findings here in plain words. Do not commit screenshots.
+
+## Decisions
+ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research/2026-12-29-herdr-to-termius-status.md`.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 Claude and Codex were each seen working, waiting and done in Termius
+- [ ] #2 At least three reconnects showed the right status
+- [ ] #3 Any screen glitch or wrong status is recorded or filed as a task
+- [ ] #4 It is recorded whether push alerts should be planned next
+<!-- AC:END -->

@@ -1,0 +1,72 @@
+---
+id: HT-5
+title: '[HU-002] See what Termius does with each status on a real device'
+status: To Do
+assignee: []
+created_date: '2026-12-30T02:05:52Z'
+updated_date: '2026-12-30T02:06:08Z'
+field_updated_at:
+  content: '2026-12-30T02:06:08.909Z'
+labels:
+  - P0
+  - size-S
+  - lane-human
+milestone: m-3
+dependencies: []
+priority: high
+type: human
+ordinal: 5000
+workflow_history:
+  - at: '2026-12-30T02:05:52Z'
+    status: To Do
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+## Objective
+Know how Termius on iPhone or iPad presents each status.
+
+## Why (user value)
+Only a real device can show whether the approach is useful.
+
+## Scope
+Send OSC 7501 test reports from a plain SSH shell (not inside Herdr) for working, blocked, done and idle, then two records with different ids. The coordinator supplies the commands.
+
+## Out of scope
+Plugin code.
+
+## Verification
+Write down what the Connections screen showed, whether iOS raised any alert, and the Termius version. Do not commit screenshots.
+
+## Decisions
+ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research/2026-12-29-herdr-to-termius-status.md`.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 The result for each of the four statuses is recorded in this task
+- [ ] #2 It is recorded whether an alert, sound or badge appeared when the status became blocked
+- [ ] #3 It is recorded whether two records from one connection both show
+<!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Commands, from a plain SSH shell in Termius (not inside Herdr). After each one, open the Connections screen within 60 seconds:
+
+    printf '\e]7501;state=working:app=claude\e\\'; sleep 60
+    printf '\e]7501;state=blocked:kind=question:app=claude\e\\'; sleep 60
+    printf '\e]7501;state=done:app=claude\e\\'; sleep 60
+    printf '\e]7501;state=idle:app=claude\e\\'; sleep 60
+
+Two records:
+
+    printf '\e]7501;state=working:id=a:app=claude\e\\\e]7501;state=blocked:kind=question:id=b:app=codex\e\\'; sleep 60
+
+Alert check: run this, then go to the Home Screen within 10 seconds:
+
+    sleep 10; printf '\e]7501;state=blocked:kind=question:app=claude\e\\'; sleep 60
+
+Clean up: printf '\e]7501;state=clear\e\\'
+<!-- SECTION:NOTES:END -->
