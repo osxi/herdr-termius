@@ -1,9 +1,15 @@
 ---
 id: HT-3
 title: '[ST-001] Spike: how to refresh status after a reconnect'
-status: To Do
-assignee: []
+status: Done
+assignee:
+  - '@claude'
 created_date: '2026-12-30T02:05:51Z'
+updated_date: '2026-12-30T02:26:53Z'
+field_updated_at:
+  status: '2026-12-30T02:26:53.551Z'
+  assignee: '2026-12-30T02:23:53.862Z'
+  content: '2026-12-30T02:26:53.551Z'
 labels:
   - P0
   - size-S
@@ -16,6 +22,13 @@ ordinal: 3000
 workflow_history:
   - at: '2026-12-30T02:05:51Z'
     status: To Do
+  - at: '2026-12-30T02:23:53Z'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-30T02:26:53Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2]}
 ---
 
 ## Description
@@ -48,6 +61,18 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 A research note compares at least three options with observed results
-- [ ] #2 A proposed ADR recommends one option and links this task, even if the result is inconclusive
+- [x] #1 A research note compares at least three options with observed results
+- [x] #2 A proposed ADR recommends one option and links this task, even if the result is inconclusive
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Done inline by the coordinator (Claude, Opus 5.6).
+<!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+No Herdr hook runs on attach (all 22 event hooks and startup logged). A foreground watcher with a 1 s interval restored the status in 1.01 s at most and left no process behind after a normal stop; at 0.5 s also after SIGKILL. Note: docs/research/2026-12-29-status-after-reconnect.md. Proposed ADR-0002 recommends the watcher and waits for the human. Not verified: macOS, live handoff, stopping when the plugin is disabled.
+<!-- SECTION:FINAL_SUMMARY:END -->
