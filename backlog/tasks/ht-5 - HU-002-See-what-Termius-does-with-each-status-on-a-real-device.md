@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-30T12:20:48Z'
+updated_date: '2026-12-30T12:22:49Z'
 field_updated_at:
-  content: '2026-12-30T12:20:48.384Z'
+  content: '2026-12-30T12:22:49.809Z'
 labels:
   - P0
   - size-S
@@ -85,4 +85,6 @@ Observed on 2026-12-29: test with the phone locked for 10 minutes. The only SSH 
 Observed on 2026-12-30: with location tracking on in Termius, the connection stayed open overnight; on the host the same SSH connection was 7 h 33 min old. Still open: a notification on the locked phone with location tracking on.
 
 Reported by the human on 2026-12-30: Termius 8.3.0, with Live Activities and "More Frequent Updates" enabled. So the connection that closed on the locked phone closed in spite of Live Activities; location tracking made the difference.
+
+Correction, 2026-12-30, pointed out by the human: the drop within a minute was seen only once and may have been a one-off. The note above that location tracking made the difference is not proven; that needs repeated locked-phone tests with the setting off and on.
 <!-- SECTION:NOTES:END -->

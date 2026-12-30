@@ -35,7 +35,9 @@ Evidence levels: **read** (source or vendor docs), **observed** (seen on the dev
   was still open after 7 hours and 33 minutes. (observed on 2026-12-30, one night) A
   notification after such a long time was not tested.
 - Live Activities, with "More Frequent Updates", were on in these tests, in Termius 8.3.0. (reported)
-  By themselves they did not keep the connection open on the locked phone.
+  The connection on the locked phone closed all the same.
+- Each case was tried once. The quick drop may have been a one-off with another cause, such as a
+  network change, so this does not prove that location tracking made the difference.
 
 ## What a plugin can use
 
