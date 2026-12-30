@@ -33,5 +33,6 @@ a finished agent is `idle`. (observed in a lab Herdr)
 
 ## Still unknown
 
-- Which reports make Termius notify. `done` and `blocked` are the likely ones.
+- Whether `blocked` makes Termius notify. `done` does: the human got a notification on their device
+  on 2026-12-29, sent by this plugin.
 - Whether a report sent again after a reconnect notifies again.

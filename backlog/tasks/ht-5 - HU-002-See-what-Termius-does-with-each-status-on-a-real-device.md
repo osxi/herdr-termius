@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-30T03:47:36Z'
+updated_date: '2026-12-30T03:49:08Z'
 field_updated_at:
-  content: '2026-12-30T03:47:36.569Z'
+  content: '2026-12-30T03:49:08.219Z'
 labels:
   - P0
   - size-S
@@ -73,4 +73,6 @@ Clean up: printf '\e]7501;state=clear\e\\'
 Partly observed by the human on 2026-12-29, on their own device with the plugin linked in their Herdr: the Connections screen showed "Working" while an agent worked, and no longer when it finished. The coordinator recorded what Herdr reported at that moment: `idle`, not `done`, because the agent finished in the tab that was open. No alert appeared when it finished; the human had expected a push notification. Still open: how blocked and done look, whether blocked raises an alert, two records, and the Termius version.
 
 Correction, 2026-12-29: Termius has a setting "Program Status Notifications", which the human has enabled and has had notifications from before, outside this plugin. Since HT-17 a finished agent is reported as done. To check: does a notification appear for done and for blocked, with Termius open and in the background, and does a reconnect repeat it?
+
+Observed by the human on 2026-12-29: a push notification appeared on their device when an agent finished (state=done, app=claude, sent by the plugin after HT-17), with "Program Status Notifications" enabled. Still open: a notification for blocked, how blocked and idle look, two records, whether a reconnect repeats a notification, and the Termius version.
 <!-- SECTION:NOTES:END -->
