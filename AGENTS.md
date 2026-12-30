@@ -73,6 +73,8 @@ Project charter, lessons and vision live in `docs/`; they are not worker prerequ
 
 ## Project rules
 
-<!-- Rules that belong to this project only: layers, conventions, forbidden patterns, how to
-     run and look at the app. Anything outside the ravdo block above is yours; ravdo never
-     touches it. -->
+- Set up a new clone once with `.ravdo/ravdo setup`; it fetches the pinned linter into `.tools/`.
+- Layers and their import order are in ADR-0001; `tests/test_architecture.py` enforces them.
+- The plugin itself uses only the Python 3.9 standard library.
+- Never test against a person's live Herdr session. Start a separate one with its own
+  configuration directory.

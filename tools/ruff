@@ -1,0 +1,85 @@
+#!/usr/bin/env python3
+"""Runs the pinned ruff, a development tool. `tools/ruff --fetch` downloads it once.
+
+The wheel comes from PyPI, is checked against the hash below and lands in `.tools/` of the main
+checkout, which git ignores and all worktrees share. Nothing is installed on the system.
+"""
+
+import hashlib
+import io
+import os
+import platform
+import subprocess
+import sys
+import urllib.request
+import zipfile
+from pathlib import Path
+
+VERSION = "0.17.8"
+HOST = "https://files.pythonhosted.org/packages/"
+# (system, machine): (path on HOST, SHA-256). From https://pypi.org/pypi/ruff/0.17.8/json
+WHEELS = {
+    ("Linux", "x86_64"): (
+        "7e/b2/8c90754ea9ee2adb2b91b2fcf9f38f5e2ca85b8f71c9dbc41f0c01c2fccb/"
+        "ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+        "c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824",
+    ),
+    ("Linux", "aarch64"): (
+        "0c/5b/398c0cdbd63b9e1d61993a83554e5026e3190a4337c03fc05642a0115dfc/"
+        "ruff-0.17.8-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl",
+        "587f1062e2ad0edcee1531ec91658b4fc2380c3773c7ea94db4a4d9348002efe",
+    ),
+    ("Darwin", "x86_64"): (
+        "b7/83/dc09cabe6994b22747a7e67063c1e169fe02a65497eeec8fa428e1d21038/"
+        "ruff-0.17.8-py3-none-macosx_10_12_x86_64.whl",
+        "2d0b10cb54b8b27767f1d1e4380be7073e35782706b8558b647f06d81769182b",
+    ),
+    ("Darwin", "arm64"): (
+        "fa/f0/e498d2182839a4dbc3559c74d4b962500bb6475382ae0e9a7c716b2aa689/"
+        "ruff-0.17.8-py3-none-macosx_11_0_arm64.whl",
+        "c868910abb6414d441e2fd2107c26ab535f54989c9801db3779b15a4a35f92df",
+    ),
+}
+
+
+def main_checkout():
+    here = Path(__file__).resolve().parent.parent
+    git = subprocess.run(
+        ["git", "-C", str(here), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+        capture_output=True,
+        text=True,
+    )
+    return Path(git.stdout.strip()).parent if git.returncode == 0 else here
+
+
+def fetch(target):
+    key = (platform.system(), platform.machine())
+    if key not in WHEELS:
+        sys.exit(f"tools/ruff: no pinned ruff for {key[0]} {key[1]}")
+    path, expected = WHEELS[key]
+    with urllib.request.urlopen(HOST + path, timeout=60) as response:
+        wheel = response.read()
+    if hashlib.sha256(wheel).hexdigest() != expected:
+        sys.exit("tools/ruff: the download does not match the pinned hash; nothing was written")
+    with zipfile.ZipFile(io.BytesIO(wheel)) as archive:
+        member = next(n for n in archive.namelist() if n.endswith("/scripts/ruff"))
+        binary = archive.read(member)
+    target.parent.mkdir(exist_ok=True)
+    partial = target.with_suffix(f".{os.getpid()}")
+    partial.write_bytes(binary)
+    partial.chmod(0o755)
+    partial.replace(target)
+
+
+def main(args):
+    ruff = main_checkout() / ".tools" / f"ruff-{VERSION}"
+    if args == ["--fetch"]:
+        if not ruff.exists():
+            fetch(ruff)
+        return
+    if not ruff.exists():
+        sys.exit("tools/ruff: ruff is missing; run `.ravdo/ravdo setup`")
+    os.execv(ruff, [str(ruff), *args])
+
+
+main(sys.argv[1:])
