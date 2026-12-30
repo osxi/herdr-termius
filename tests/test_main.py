@@ -43,17 +43,8 @@ class Session(unittest.TestCase):
         tty.setraw(slave)
         os.set_blocking(self.master, False)
         self.tty = os.ttyname(slave)
-        with (self.directory / "herdr-client.log").open("w") as log:
-            client = subprocess.Popen(
-                ["herdr"],
-                executable=shutil.which("cat"),
-                stdin=subprocess.PIPE,
-                stdout=slave,
-                pass_fds=[log.fileno()],
-                env={},
-            )
-        self.addCleanup(client.wait)
-        self.addCleanup(client.stdin.close)
+        self.slave = slave
+        self.attach()
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("HERDR_")}
         self.env.update(
             HERDR_BIN_PATH=str(self.directory / "fake"),
@@ -61,6 +52,24 @@ class Session(unittest.TestCase):
             HERDR_PLUGIN_STATE_DIR=str(self.state),
         )
         self.fake(f'cat "{self.directory}/panes"')
+
+    def attach(self):
+        """Start a client on the pseudo-terminal."""
+        with (self.directory / "herdr-client.log").open("w") as log:
+            self.client = subprocess.Popen(
+                ["herdr"],
+                executable=shutil.which("cat"),
+                stdin=subprocess.PIPE,
+                stdout=self.slave,
+                pass_fds=[log.fileno()],
+                env={},
+            )
+        self.addCleanup(self.client.wait)
+        self.addCleanup(self.client.stdin.close)
+
+    def detach(self):
+        self.client.stdin.close()
+        self.client.wait(5)
 
     def fake(self, body):
         path = self.directory / "fake"
@@ -244,14 +253,10 @@ class ManifestTest(Session):
         self.assertTrue(manifest["name"] and manifest["version"])  # Herdr requires both
         self.assertNotIn("build", manifest)
         self.assertEqual(
-            manifest["events"],
-            [
-                {
-                    "on": "pane.agent_status_changed",
-                    "command": ["python3", "-m", "herdr_termius.main"],
-                }
-            ],
+            manifest["events"][0],
+            {"on": "pane.agent_status_changed", "command": ["python3", "-m", "herdr_termius.main"]},
         )
+        self.assertEqual(len(manifest["events"]), 2)  # the other starts the watcher
 
     def test_the_manifests_command_runs_in_the_plugin_directory_as_it_is(self):
         self.panes(("working", "claude"))

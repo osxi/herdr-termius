@@ -1,4 +1,4 @@
-"""Reads agent panes through the Herdr command line."""
+"""Reads agent panes and the plugin's own registration through the Herdr command line."""
 
 import json
 import logging
@@ -17,30 +17,70 @@ def read_panes(command: Optional[str] = None, timeout: float = 0.5) -> Optional[
     `command` is Herdr's binary, by default the one Herdr names in HERDR_BIN_PATH. The session is
     the one in HERDR_SOCKET_PATH. Herdr's output is never logged: it holds titles and directories.
     """
+    return _ask(
+        "panes",
+        "a pane list",
+        command,
+        ["pane", "list"],
+        timeout,
+        lambda result: [
+            Pane(_text(pane, "agent"), _text(pane, "agent_status"))
+            for pane in _list(result, "panes")
+        ],
+    )
+
+
+def read_plugin_enabled(
+    plugin_id: str, root: str, command: Optional[str] = None, timeout: float = 1.0
+) -> Optional[bool]:
+    """Tell whether Herdr lists the plugin as enabled with `root` as its directory.
+
+    Return None when the list cannot be read. `command` is as in `read_panes`.
+    """
+    wanted = os.path.realpath(root)
+
+    def enabled(result):
+        return any(
+            plugin.get("plugin_id") == plugin_id
+            and plugin.get("enabled") is True
+            and os.path.realpath(_text(plugin, "plugin_root") or "") == wanted
+            for plugin in _list(result, "plugins")
+        )
+
+    args = ["plugin", "list", "--plugin", plugin_id, "--json"]
+    return _ask("plugins", "a plugin list", command, args, timeout, enabled)
+
+
+def _ask(what, expected, command, args, timeout, parse):
+    """Run Herdr and return `parse` of the result in its answer, or None, logged, on failure."""
     command = command or os.environ.get("HERDR_BIN_PATH")
     if not command:
-        return _unreadable("HERDR_BIN_PATH is missing")
+        return _unreadable(what, "HERDR_BIN_PATH is missing")
     try:
-        done = subprocess.run([command, "pane", "list"], capture_output=True, timeout=timeout)
+        done = subprocess.run([command, *args], capture_output=True, timeout=timeout)
     except subprocess.TimeoutExpired:
-        return _unreadable("herdr did not answer in time")
+        return _unreadable(what, "herdr did not answer in time")
     except OSError as error:
-        return _unreadable(f"cannot run herdr: {error.strerror}")
+        return _unreadable(what, f"cannot run herdr: {error.strerror}")
     if done.returncode:
-        return _unreadable(f"herdr exited with {done.returncode}")
+        return _unreadable(what, f"herdr exited with {done.returncode}")
     try:
-        panes = json.loads(done.stdout)["result"]["panes"]
-        if not isinstance(panes, list):
-            raise TypeError
-        return [Pane(_text(pane, "agent"), _text(pane, "agent_status")) for pane in panes]
+        return parse(json.loads(done.stdout)["result"])
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
-        return _unreadable("herdr's answer is not a pane list")
+        return _unreadable(what, f"herdr's answer is not {expected}")
 
 
-def _text(pane, key):
-    value = pane.get(key)
+def _list(result, key):
+    value = result[key]
+    if not isinstance(value, list):
+        raise TypeError
+    return value
+
+
+def _text(item, key):
+    value = item.get(key)
     return value if isinstance(value, str) else None
 
 
-def _unreadable(reason):
-    log.error("cannot read panes: %s", reason)
+def _unreadable(what, reason):
+    log.error("cannot read %s: %s", what, reason)
