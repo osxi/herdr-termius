@@ -12,8 +12,15 @@ For notifications, turn on "Program Status Notifications" in Termius.
 
 **There are no alerts while iOS has suspended Termius.** The plugin writes to your open connection, so
 it cannot reach your phone when Termius no longer runs; it is not a push notification service. How
-long iOS lets Termius run in the background varies. In one test a notification still arrived after
-2 minutes in another app; longer times have not been tested.
+long iOS lets Termius run varies. In one test a notification still arrived after 2 minutes in another
+app. In another, with the phone locked, the connection closed within a minute and none arrived.
+
+Termius names two settings that may keep connections open longer: [Live Activities][live] and
+[location tracking][location]. Neither has been tested
+with this plugin.
+
+[live]: https://termius.com/blog/8-tips-for-using-ai-agents-on-mobile-in-termius
+[location]: https://docs.termius.com/help-center/faq/how-can-i-keep-termius-sessions-alive-in-the-background-on-ios-ipados
 
 ## Requirements
 

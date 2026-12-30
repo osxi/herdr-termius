@@ -27,6 +27,10 @@ Evidence levels: **read** (source or vendor docs), **observed** (seen on the dev
   reach a phone that has been away longer. No push API for Termius was found. (read)
   Correction, 2026-12-29: on the human's device a notification still arrived after 2 minutes in
   another app, and the connection kept receiving data all that time. (observed, one test)
+  With the phone locked, the connection closed within a minute, and a report sent 9 minutes later
+  could not arrive. (observed, one test)
+- Termius says that Live Activities keep sessions alive in the background, and that location tracking
+  makes interruptions less likely. (read; not tested)
 
 ## What a plugin can use
 
