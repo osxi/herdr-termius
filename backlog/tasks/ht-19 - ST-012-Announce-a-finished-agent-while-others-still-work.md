@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@ht19'
 created_date: '2026-12-31T10:57:49Z'
-updated_date: '2026-12-31T18:55:57Z'
+updated_date: '2026-12-31T19:01:44Z'
 field_updated_at:
-  content: '2026-12-31T18:55:57.737Z'
   status: '2026-12-31T18:55:57.737Z'
   assignee: '2026-12-31T18:55:57.737Z'
+  content: '2026-12-31T19:01:44.494Z'
 labels:
   - P1
   - size-S
@@ -28,6 +28,8 @@ workflow_history:
   - at: '2026-12-31T18:55:57Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T19:01:44Z'
+    checked: {ac: [2, 3, 4]}
 ---
 
 ## Description
@@ -55,9 +57,9 @@ CDR-0002, ADR-0001, ADR-0003. If a short done does not notify, ask the human aga
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [x] #1 It is recorded whether Termius 8.3 notifies for a short done, and the shortest time that works
-- [ ] #2 One agent finishing while another works sends done and then working
-- [ ] #3 The last status sent is always the true one, also when two agents finish together
-- [ ] #4 A blocked agent is never hidden by a short done
+- [x] #2 One agent finishing while another works sends done and then working
+- [x] #3 The last status sent is always the true one, also when two agents finish together
+- [x] #4 A blocked agent is never hidden by a short done
 - [ ] #5 The human saw the notification on the phone
 <!-- AC:END -->
 
@@ -82,4 +84,6 @@ Design for the implementation, from the coordinator:
 - Keep the layers of ADR-0001 and the hook's time limit.
 
 Launched ht19: provider claude, model sonnet, effort medium.
+
+Merged on 2026-12-31 (commit 296c030) and so live in the human's Herdr. Checked: check --full on the merged result; all live tests in an isolated Herdr 0.9.5, with a new one for one agent finishing while another works; Python 3.9 and zsh in Docker. Reachable without new setup. Open: AC 5, the notification on the phone, and the human's answer on CDR-0003.
 <!-- SECTION:NOTES:END -->
