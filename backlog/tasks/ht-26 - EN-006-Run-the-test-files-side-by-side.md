@@ -4,6 +4,9 @@ title: '[EN-006] Run the test files side by side'
 status: To Do
 assignee: []
 created_date: '2026-12-31T20:01:42Z'
+updated_date: '2026-12-31T20:12:16Z'
+field_updated_at:
+  content: '2026-12-31T20:12:16.797Z'
 labels:
   - P3
   - size-S
@@ -48,3 +51,9 @@ ADR-0001 (standard library only).
 - [ ] #3 Ten runs in a row pass
 - [ ] #4 The number of processes follows RAVDO_JOBS
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Approved by the human on 2026-12-31: one worker (Claude, Sonnet, medium), after HT-24 is merged. Measured before the start on the same host: 162 tests one after another in 29.5 s; one process for each module takes 21 s, because tests.test_main alone needs 21 s and tests.test_attach 7 s.
+<!-- SECTION:NOTES:END -->

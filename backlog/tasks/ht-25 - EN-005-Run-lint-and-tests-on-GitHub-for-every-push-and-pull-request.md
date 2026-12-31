@@ -4,9 +4,9 @@ title: '[EN-005] Run lint and tests on GitHub for every push and pull request'
 status: To Do
 assignee: []
 created_date: '2026-12-31T20:01:42Z'
-updated_date: '2026-12-31T20:04:18Z'
+updated_date: '2026-12-31T20:12:16Z'
 field_updated_at:
-  content: '2026-12-31T20:04:18.068Z'
+  content: '2026-12-31T20:12:16.312Z'
 labels:
   - P2
   - size-S
@@ -55,4 +55,6 @@ ADR-0001.
 
 <!-- SECTION:NOTES:BEGIN -->
 Approved by the human on 2026-12-31: one worker each for HT-24 and HT-25 (Claude, Sonnet, medium), at the same time. The coordinator launches, reviews and merges them. Every push needs a new approval.
+
+Approved by the human later on 2026-12-31: a push of master after HT-24 and HT-25 are merged, one at the end of the work, and at most three more if the run on GitHub fails and needs a fix. Also a temporary branch with a deliberately failing test and a draft pull request to show a red run; close it unmerged and delete the branch afterwards.
 <!-- SECTION:NOTES:END -->
