@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T19:11:57Z'
-updated_date: '2026-12-31T19:22:01Z'
+updated_date: '2026-12-31T19:29:03Z'
 field_updated_at:
   status: '2026-12-31T19:18:50.345Z'
   assignee: '2026-12-31T19:18:50.345Z'
-  content: '2026-12-31T19:22:01.098Z'
+  content: '2026-12-31T19:29:03.728Z'
 labels:
   - P2
   - size-S
@@ -29,6 +29,8 @@ workflow_history:
     checked: {ac: [1]}
   - at: '2026-12-31T19:22:01Z'
     checked: {ac: [2]}
+  - at: '2026-12-31T19:29:03Z'
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -65,7 +67,7 @@ ADR-0001, ADR-0003, CDR-0001 to CDR-0003, HT-16.
 <!-- AC:BEGIN -->
 - [x] #1 The history was read for private data and the result is recorded
 - [x] #2 The README install steps were followed literally in an isolated Herdr and work
-- [ ] #3 The human approved making the repository public, with the date
+- [x] #3 The human approved making the repository public, with the date
 - [ ] #4 The tag and the GitHub pre-release exist, and an install from GitHub works
 <!-- AC:END -->
 
@@ -79,4 +81,6 @@ The human accepted on 2026-12-31 that these become public: the first name of the
 The GitHub description was TODO; it now says what the plugin does.
 
 README, 2026-12-31, branch feat/ht-23-preview: herdr plugin install puts the plugin in a directory with a generated name, and herdr plugin update moves it to a new one (observed in Herdr 0.9.5). A fixed path in the shell startup would therefore break after an update, so the line now asks Herdr for the directory at login. It works for a linked checkout too. The README was followed in an isolated Herdr, with git redirecting the GitHub address to a local clone: install, status change, attach, detach, update, attach from the new directory, uninstall, and a quiet login afterwards. The suite also passed on Python 3.9 and zsh in Docker. Still open: the approval to make the repository public, the tag, the pre-release and an install from GitHub itself. If the release is not on 2026-12-31, change the date in the changelog.
+
+Approved by the human on 2026-12-31: make osxi/herdr-termius public, then publish the tag v0.1.0 and a pre-release if an install from GitHub works. The repository is public since 2026-12-31. Commit 16f59a8 was then installed from GitHub without credentials into an isolated Herdr 0.9.5: a status change, an attach, a detach and the removal worked. The tag goes on the commit that adds this note.
 <!-- SECTION:NOTES:END -->
