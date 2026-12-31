@@ -4,10 +4,10 @@ title: '[RL-003] Add a picture to the README and topics to the repository'
 status: To Do
 assignee: []
 created_date: '2026-12-31T20:01:43Z'
-updated_date: '2026-12-31T20:04:18Z'
+updated_date: '2026-12-31T20:32:54Z'
 field_updated_at:
-  content: '2026-12-31T20:04:18.588Z'
   labels: '2026-12-31T20:04:18.588Z'
+  content: '2026-12-31T20:32:54.460Z'
 labels:
   - P2
   - size-S
@@ -64,4 +64,6 @@ HT-23.
 Decided by the human on 2026-12-31: one screenshot is allowed as an exception to the rule, made with synthetic data, and all seven proposed topics. The topics are set on GitHub since then.
 
 Still to do: the exception in AGENTS.md, and the picture. The human takes it on their phone with a made-up host name and hands it over outside the repository; the coordinator checks it and its metadata before committing.
+
+Decided by the human on 2026-12-31: the picture shows the notification, not the Connections screen.
 <!-- SECTION:NOTES:END -->
