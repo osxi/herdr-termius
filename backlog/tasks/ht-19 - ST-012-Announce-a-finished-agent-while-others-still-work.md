@@ -1,12 +1,15 @@
 ---
 id: HT-19
 title: '[ST-012] Announce a finished agent while others still work'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht19'
 created_date: '2026-12-31T10:57:49Z'
-updated_date: '2026-12-31T18:55:47Z'
+updated_date: '2026-12-31T18:55:57Z'
 field_updated_at:
-  content: '2026-12-31T18:55:47.866Z'
+  content: '2026-12-31T18:55:57.737Z'
+  status: '2026-12-31T18:55:57.737Z'
+  assignee: '2026-12-31T18:55:57.737Z'
 labels:
   - P1
   - size-S
@@ -22,6 +25,9 @@ workflow_history:
     status: To Do
   - at: '2026-12-31T18:55:47Z'
     checked: {ac: [1]}
+  - at: '2026-12-31T18:55:57Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -74,4 +80,6 @@ Design for the implementation, from the coordinator:
 - A report on attach never announces a finish, and does not use up one that a hook still has to announce to the other clients.
 - The state file stays private and holds only pane ids. An old file from the current version must still load.
 - Keep the layers of ADR-0001 and the hook's time limit.
+
+Launched ht19: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
