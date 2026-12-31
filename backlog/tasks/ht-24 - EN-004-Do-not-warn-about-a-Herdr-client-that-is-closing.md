@@ -1,12 +1,15 @@
 ---
 id: HT-24
 title: '[EN-004] Do not warn about a Herdr client that is closing'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht24'
 created_date: '2026-12-31T20:01:41Z'
-updated_date: '2026-12-31T20:04:17Z'
+updated_date: '2026-12-31T20:13:07Z'
 field_updated_at:
-  content: '2026-12-31T20:04:17.609Z'
+  content: '2026-12-31T20:13:07.835Z'
+  status: '2026-12-31T20:13:07.835Z'
+  assignee: '2026-12-31T20:13:07.835Z'
 labels:
   - P2
   - size-S
@@ -19,6 +22,9 @@ ordinal: 24000
 workflow_history:
   - at: '2026-12-31T20:01:41Z'
     status: To Do
+  - at: '2026-12-31T20:13:07Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -55,4 +61,6 @@ ADR-0001.
 
 <!-- SECTION:NOTES:BEGIN -->
 Approved by the human on 2026-12-31: one worker each for HT-24 and HT-25 (Claude, Sonnet, medium), at the same time. The coordinator launches, reviews and merges them. Every push needs a new approval.
+
+Launched ht24: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
