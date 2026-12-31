@@ -4,6 +4,9 @@ title: '[EN-005] Run lint and tests on GitHub for every push and pull request'
 status: To Do
 assignee: []
 created_date: '2026-12-31T20:01:42Z'
+updated_date: '2026-12-31T20:04:18Z'
+field_updated_at:
+  content: '2026-12-31T20:04:18.068Z'
 labels:
   - P2
   - size-S
@@ -47,3 +50,9 @@ ADR-0001.
 - [ ] #3 The workflow has read-only permissions, uses no secrets and pins its actions to a commit
 - [ ] #4 A run on GitHub passed, and one with a deliberately failing test failed
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Approved by the human on 2026-12-31: one worker each for HT-24 and HT-25 (Claude, Sonnet, medium), at the same time. The coordinator launches, reviews and merges them. Every push needs a new approval.
+<!-- SECTION:NOTES:END -->

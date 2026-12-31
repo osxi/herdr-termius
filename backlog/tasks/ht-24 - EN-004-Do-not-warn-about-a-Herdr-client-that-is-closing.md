@@ -4,6 +4,9 @@ title: '[EN-004] Do not warn about a Herdr client that is closing'
 status: To Do
 assignee: []
 created_date: '2026-12-31T20:01:41Z'
+updated_date: '2026-12-31T20:04:17Z'
+field_updated_at:
+  content: '2026-12-31T20:04:17.609Z'
 labels:
   - P2
   - size-S
@@ -47,3 +50,9 @@ ADR-0001.
 - [ ] #3 A running client that cannot be inspected is still skipped and logged
 - [ ] #4 The unit tests pass while the live tests run beside them, several times in a row
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Approved by the human on 2026-12-31: one worker each for HT-24 and HT-25 (Claude, Sonnet, medium), at the same time. The coordinator launches, reviews and merges them. Every push needs a new approval.
+<!-- SECTION:NOTES:END -->
