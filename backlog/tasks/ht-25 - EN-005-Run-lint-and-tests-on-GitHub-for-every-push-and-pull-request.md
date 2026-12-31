@@ -1,15 +1,15 @@
 ---
 id: HT-25
 title: '[EN-005] Run lint and tests on GitHub for every push and pull request'
-status: In Progress
+status: Done
 assignee:
   - '@ht25'
 created_date: '2026-12-31T20:01:42Z'
-updated_date: '2026-12-31T20:13:17Z'
+updated_date: '2026-12-31T20:25:18Z'
 field_updated_at:
-  content: '2026-12-31T20:13:17.659Z'
-  status: '2026-12-31T20:13:17.659Z'
+  status: '2026-12-31T20:25:18.186Z'
   assignee: '2026-12-31T20:13:17.659Z'
+  content: '2026-12-31T20:25:18.186Z'
 labels:
   - P2
   - size-S
@@ -25,6 +25,10 @@ workflow_history:
   - at: '2026-12-31T20:13:17Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T20:25:18Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3, 4]}
 ---
 
 ## Description
@@ -51,10 +55,10 @@ ADR-0001.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Lint, format check and tests run for pushes to master and for pull requests
-- [ ] #2 The tests run on Python 3.9 and on a current version, and the zsh tests are not skipped
-- [ ] #3 The workflow has read-only permissions, uses no secrets and pins its actions to a commit
-- [ ] #4 A run on GitHub passed, and one with a deliberately failing test failed
+- [x] #1 Lint, format check and tests run for pushes to master and for pull requests
+- [x] #2 The tests run on Python 3.9 and on a current version, and the zsh tests are not skipped
+- [x] #3 The workflow has read-only permissions, uses no secrets and pins its actions to a commit
+- [x] #4 A run on GitHub passed, and one with a deliberately failing test failed
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -66,3 +70,15 @@ Approved by the human later on 2026-12-31: a push of master after HT-24 and HT-2
 
 Launched ht25: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+GitHub Actions runs lint, the format check and the tests for every push to master and every pull request, on Ubuntu 24.04 with Python 3.9 and 3.15 and with zsh. Read-only permissions, no secrets, actions pinned to commits.
+
+Merge commit 43d9c2d. Seen on GitHub: run 53032818559 for master (667a570) passed; pull request 1 with a deliberately failing test turned red on both Python versions, and was closed unmerged with its branch deleted. The skipped tests are the live ones, plus on 3.9 those that need a newer Python; no zsh test was skipped.
+
+The first run on master failed for a real reason: the zshrc of Ubuntu asked about insecure completion directories, which swallowed the first key typed in the startup test. Reproduced in a container and fixed in the test (667a570); the plugin was not at fault.
+
+Ubuntu stays at 24.04 because Python 3.9 is not offered for 26.04.
+<!-- SECTION:FINAL_SUMMARY:END -->
