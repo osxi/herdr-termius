@@ -53,7 +53,7 @@ After the repository is published, this will work too. It does not work yet:
 herdr plugin install osxi/herdr-termius
 ```
 
-Then add this line to `~/.bashrc` on the host and log in again:
+Then add this line to `~/.bashrc` on the host, or to `~/.zshrc` if you use zsh, and log in again:
 
 ```sh
 . /path/to/herdr-termius/shell/herdr.sh
@@ -61,7 +61,7 @@ Then add this line to `~/.bashrc` on the host and log in again:
 
 It makes `herdr` send the current status before it attaches, so Termius has it after every reconnect,
 and clear it when you detach. Herdr itself starts as usual. Without this line, Termius shows nothing
-after a reconnect until an agent changes status. The file is written for zsh too, but that is untested.
+after a reconnect until an agent changes status. Tested with bash, and with zsh 5.9 on Linux.
 
 ## Check that it works
 
@@ -106,8 +106,9 @@ only when one kind of agent holds that status.
 ## Known limitations
 
 - No alerts while iOS has suspended Termius (see above).
-- The status on attach and detach needs the line in `~/.bashrc`, and `herdr` typed in that shell. A
-  script or `command herdr` skips it. An old status can then stay until the connection closes.
+- The status on attach and detach needs the line in your shell startup, and `herdr` typed in that
+  shell. A script or `command herdr` skips it. An old status can then stay until the connection
+  closes.
 - `done` can stay until the agent works again, even if you have already seen the result. An agent
   that you interrupt also counts as done.
 - Herdr does not say why an agent is blocked, so a permission request is reported as a question.
@@ -134,7 +135,7 @@ If you installed it with `herdr plugin install`:
 herdr plugin uninstall herdr-termius
 ```
 
-Remove the line from `~/.bashrc` too. A status that Termius already has can stay until the connection
+Remove the line from `~/.bashrc` or `~/.zshrc` too. A status that Termius already has can stay until the connection
 closes.
 
 ## Update a linked checkout

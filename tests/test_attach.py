@@ -15,13 +15,14 @@ import unittest
 from pathlib import Path
 
 from tests.test_main import LIVE, ROOT, report
+from tools.herdr_lab import take_terminal_like_a_login_shell
 
 WORKING = report("state=working:app=claude")
 BLOCKED = report("state=blocked:kind=question:app=claude")
 DONE = report("state=done:app=claude")
 CLEAR = report("state=clear")
 STATUS = re.compile(rb"\x1b\]7501;[^\x1b]*\x1b\\")
-SHELLS = [path for path in map(shutil.which, ("bash", "zsh")) if path]
+LIVE_SHELL = os.environ.get("HERDR_TERMIUS_LIVE_SHELL", "bash")
 
 RECORD_SIGNALS = """#!/bin/sh
 [ -r /proc/self/status ] && grep SigIgn /proc/self/status >"{home}/signals"
@@ -74,6 +75,8 @@ class Terminal:
 
 
 class AttachTest(unittest.TestCase):
+    SHELL = "bash"
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -114,9 +117,9 @@ class AttachTest(unittest.TestCase):
         plugin = {"plugin_id": "herdr-termius", "enabled": enabled, "plugin_root": str(ROOT)}
         (self.home / "plugins").write_text(json.dumps({"result": {"plugins": [plugin]}}))
 
-    def shell(self, command, shell=SHELLS[0], stdout=None, cwd=None):
+    def shell(self, command, stdout=None, cwd=None):
         return subprocess.run(
-            [shell, "-c", f'. "{ROOT}/shell/herdr.sh"; {command}'],
+            [shutil.which(self.SHELL), "-c", f'. "{ROOT}/shell/herdr.sh"; {command}'],
             stdin=self.terminal.slave,
             stdout=self.terminal.slave if stdout is None else stdout,
             stderr=subprocess.PIPE,
@@ -129,11 +132,27 @@ class AttachTest(unittest.TestCase):
         return json.loads((self.home / "started").read_text())
 
     def test_the_status_arrives_before_herdr_draws_and_is_cleared_after(self):
-        for shell in SHELLS:
-            with self.subTest(shell=shell):
-                done = self.shell("herdr", shell)
-                self.assertEqual(self.terminal.received(), WORKING + b"<herdr>" + CLEAR)
-                self.assertEqual((done.returncode, done.stderr), (7, b""))
+        done = self.shell("herdr")
+        self.assertEqual(self.terminal.received(), WORKING + b"<herdr>" + CLEAR)
+        self.assertEqual((done.returncode, done.stderr), (7, b""))
+
+    def test_the_line_in_the_shell_startup_works_when_a_person_types_herdr(self):
+        for startup in (".bashrc", ".zshrc"):
+            (self.home / startup).write_text(f'. "{ROOT}/shell/herdr.sh"\n')
+        os.write(self.terminal.master, b"herdr; herdr; exit\n")
+        subprocess.run(
+            [shutil.which(self.SHELL), "-i"],
+            stdin=self.terminal.slave,
+            stdout=self.terminal.slave,
+            stderr=self.terminal.slave,
+            env={**self.env, "TERM": "dumb"},
+            cwd=self.home,
+            timeout=20,
+            start_new_session=True,
+            preexec_fn=take_terminal_like_a_login_shell,
+        )
+        seen = re.findall(STATUS.pattern + rb"|<herdr>", self.terminal.received())
+        self.assertEqual(seen, [WORKING, b"<herdr>", CLEAR] * 2)
 
     def test_each_way_to_name_a_session_reports_that_session(self):
         self.session("one", "blocked")
@@ -241,7 +260,12 @@ class AttachTest(unittest.TestCase):
         self.assertIn(b"<herdr>", self.terminal.received())
 
 
-@unittest.skipUnless(LIVE and SHELLS, "set HERDR_TERMIUS_LIVE=1 to run against an isolated Herdr")
+@unittest.skipUnless(shutil.which("zsh"), "needs zsh")
+class ZshAttachTest(AttachTest):
+    SHELL = "zsh"
+
+
+@unittest.skipUnless(LIVE, "set HERDR_TERMIUS_LIVE=1 to run against an isolated Herdr")
 class LiveTest(unittest.TestCase):
     """What Termius would show last must match Herdr, also when a change races with the attach."""
 
@@ -256,7 +280,7 @@ class LiveTest(unittest.TestCase):
             pane = lab.panes()[0]["pane_id"]
             lab.report(pane, "claude", "working")
             first.close()
-            herdr, lab.herdr = lab.herdr, SHELLS[0]
+            herdr, lab.herdr = lab.herdr, shutil.which(LIVE_SHELL)
             wrong = []
             for number in range(self.ATTACHES):
                 before, after = ("working", "blocked") if number % 2 else ("blocked", "working")

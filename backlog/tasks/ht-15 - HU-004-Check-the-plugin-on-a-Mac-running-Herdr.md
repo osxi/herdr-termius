@@ -4,9 +4,9 @@ title: '[HU-004] Check the plugin on a Mac running Herdr'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:56Z'
-updated_date: '2026-12-31T10:42:16Z'
+updated_date: '2026-12-31T11:11:34Z'
 field_updated_at:
-  content: '2026-12-31T10:42:16.038Z'
+  content: '2026-12-31T11:11:34.736Z'
 labels:
   - P2
   - size-S
@@ -57,4 +57,6 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 Also check on the Mac: whether reports garble the screen during heavy output (CDR-0001), and the processor time of the watcher (it runs ps every second).
 
 Since HT-18 there is no watcher, so its processor time no longer matters. Check the shell function in zsh instead: attach, detach and one status change.
+
+Since HT-21 the shell function is tested in zsh 5.9 on Linux, also with a real Herdr. On the Mac, check the macOS parts: finding the clients with ps and lsof, and garbling.
 <!-- SECTION:NOTES:END -->

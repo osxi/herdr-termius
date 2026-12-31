@@ -75,6 +75,7 @@ Project charter, lessons and vision live in `docs/`; they are not worker prerequ
 
 - Set up a new clone once with `.ravdo/ravdo setup`; it fetches the pinned linter into `.tools/`.
 - Layers and their import order are in ADR-0001; `tests/test_architecture.py` enforces them.
-- The plugin itself uses only the Python 3.9 standard library.
+- The plugin itself uses only the Python 3.9 standard library. `python3 tools/other_versions.py` runs
+  the tests on Python 3.9 and in zsh, in Docker; do so after a change to the plugin or `shell/`.
 - Never test against a person's live Herdr session. Start a separate one with its own
   configuration directory.
