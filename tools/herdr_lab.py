@@ -1,10 +1,13 @@
 """An isolated Herdr for experiments and live runs. It never touches a person's own session.
 
     with Lab() as lab:
-        client = lab.attach()                    # or lab.attach("--session", "one")
+        client = lab.attach()
         pane = lab.panes()[0]["pane_id"]
-        lab.report(pane, "claude", "blocked")    # imitates an agent
-        client.output()                          # every byte the client's terminal received
+        lab.report(pane, "claude", "blocked")
+        client.output()
+
+`attach` takes Herdr's arguments, such as `"--session", "one"`. `report` imitates an agent. `output`
+returns every byte the client's terminal has received.
 
 It has its own HOME, XDG directories and server, and each client runs on a recorded pseudo-terminal.
 """
@@ -24,6 +27,10 @@ import time
 from pathlib import Path
 
 
+def take_terminal_like_a_login_shell():
+    fcntl.ioctl(0, termios.TIOCSCTTY, 0)
+
+
 class Client:
     def __init__(self, lab, args, rows=50, cols=160):
         self.master, slave = pty.openpty()
@@ -37,7 +44,7 @@ class Client:
             env=lab.env,
             cwd=lab.dir,
             start_new_session=True,
-            preexec_fn=lambda: fcntl.ioctl(0, termios.TIOCSCTTY, 0),  # as a login shell would
+            preexec_fn=take_terminal_like_a_login_shell,
         )
         os.close(slave)
         self._data = bytearray()

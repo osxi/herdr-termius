@@ -8,8 +8,7 @@ from pathlib import Path
 PACKAGE = "herdr_termius"
 ROOT = Path(__file__).resolve().parent.parent / PACKAGE
 
-# What each module may import from this package (ADR-0001, "Layers").
-ALLOWED = {
+ALLOWED_IMPORTS = {
     "__init__": set(),
     "status": set(),
     "osc7501": {"status"},
@@ -20,8 +19,7 @@ ALLOWED = {
     "attach": {"status", "osc7501", "herdr", "clients", "writer", "main"},
 }
 
-# In the standard library of a newer Python, but not in 3.9.
-NEWER_THAN_39 = {"tomllib"}
+STANDARD_ONLY_AFTER_39 = {"tomllib"}
 
 
 def imported_modules(source):
@@ -46,16 +44,16 @@ class ArchitectureTest(unittest.TestCase):
         return {path.stem: path.read_text(encoding="utf-8") for path in ROOT.glob("*.py")}
 
     def test_every_layer_exists_and_no_unlisted_module(self):
-        self.assertEqual(set(self.modules()), set(ALLOWED))
+        self.assertEqual(set(self.modules()), set(ALLOWED_IMPORTS))
 
     def test_layers_import_only_from_the_layers_above(self):
         for name, source in self.modules().items():
             own = {n.split(".")[1] for n in imported_modules(source) if n.startswith(PACKAGE + ".")}
-            self.assertLessEqual(own, ALLOWED[name], f"{name} breaks the layer order")
+            self.assertLessEqual(own, ALLOWED_IMPORTS[name], f"{name} breaks the layer order")
 
     @unittest.skipUnless(hasattr(sys, "stdlib_module_names"), "needs Python 3.10 to list the names")
     def test_only_the_python_39_standard_library(self):
-        allowed = (set(sys.stdlib_module_names) - NEWER_THAN_39) | {PACKAGE}
+        allowed = (set(sys.stdlib_module_names) - STANDARD_ONLY_AFTER_39) | {PACKAGE}
         for name, source in self.modules().items():
             roots = {n.split(".")[0] for n in imported_modules(source)}
             self.assertEqual(roots - allowed, set(), f"{name} imports a third-party module")

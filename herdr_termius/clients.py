@@ -10,7 +10,7 @@ Known limitations:
 - A client started with an option not listed in `_is_client` is not found.
 - macOS: a client's environment is not read, so a custom socket path of a client goes unnoticed,
   and a program path with spaces is not recognized.
-- A client that shows no log within `STARTING` seconds is skipped.
+- A client that shows no log within `STARTING_SECONDS` seconds is skipped.
 """
 
 import contextlib
@@ -31,21 +31,22 @@ PROC = "/proc"
 SOCKET_NAME = "herdr.sock"
 LOG_NAME = "herdr-client.log"
 DEFAULT_SESSION = "default"
+STDIN, STDOUT = 0, 1
 TERMINAL = re.compile(r"/dev/(pts/\d+|tty\w+)")
-STARTING = 0.2
-PAUSE = 0.01
+STARTING_SECONDS = 0.2
+RETRY_SECONDS = 0.01
 
 
 class _Client(NamedTuple):
     pid: int
-    files: dict  # descriptor number -> path
+    path_by_descriptor: dict
     env: dict
 
 
 def find_clients(socket_path: str) -> list[str]:
     """Return the ttys of this user's clients attached to the session behind `socket_path`.
 
-    A client that has just started has no log yet; wait up to `STARTING` seconds for it.
+    A client that has just started has no log yet; wait up to `STARTING_SECONDS` seconds for it.
     """
     if Path(socket_path).name != SOCKET_NAME:
         log.warning("custom socket path: cannot tell which clients belong to this session")
@@ -58,10 +59,10 @@ def find_clients(socket_path: str) -> list[str]:
     else:
         log.warning("cannot find clients on this system")
         return []
-    deadline = time.monotonic() + STARTING
+    deadline = time.monotonic() + STARTING_SECONDS
     found = list(list_clients())
     while not all(map(_has_log, found)) and time.monotonic() < deadline:
-        time.sleep(PAUSE)
+        time.sleep(RETRY_SECONDS)
         found = list(list_clients())
     return sorted({tty for client in found if (tty := _tty_in_session(client, wanted))})
 
@@ -83,7 +84,10 @@ def attach_session(args: Sequence[str], env: Mapping[str, str]) -> Optional[str]
 
 
 def _is_client(argv):
-    """Tell a command line that attaches to a local session from the server and short commands."""
+    """Tell a command line that attaches to a local session from the server and short commands.
+
+    An option not listed here, `--remote` among them, means that it is not a local client.
+    """
     if not argv or Path(argv[0]).name != "herdr":
         return False
     words = []
@@ -92,7 +96,6 @@ def _is_client(argv):
         if arg == "--session":
             next(rest, None)
         elif arg.startswith("-"):
-            # Any other option, `--remote` among them, means this is not a local client.
             if not (arg.startswith("--session=") or arg == "--handoff"):
                 return False
         else:
@@ -101,37 +104,44 @@ def _is_client(argv):
 
 
 def _tty_in_session(client: _Client, wanted: str) -> Optional[str]:
-    """Return the client's tty if it is in the session directory `wanted`."""
+    """Return the client's tty if it is in the session directory `wanted`.
+
+    A log that was rotated or deleted still counts. Herdr draws on standard output.
+    """
     folders = {
         os.path.realpath(Path(path).parent)
-        for path in client.files.values()
-        if Path(path).name.startswith(LOG_NAME)  # also when rotated or deleted
+        for path in client.path_by_descriptor.values()
+        if Path(path).name.startswith(LOG_NAME)
     }
     if len(folders) != 1:
         return _skip(client.pid, "session unknown")
     folder = folders.pop()
-    # A forwarded client socket shows a session on another host.
-    if "HERDR_CLIENT_SOCKET_PATH" in client.env:
+    if _shows_another_host(client):
         return _skip(client.pid, "custom client socket")
     override = client.env.get("HERDR_SOCKET_PATH")
     if override and os.path.realpath(override) != str(Path(folder, SOCKET_NAME)):
         return _skip(client.pid, "custom socket")
     if folder != wanted:
         return None
-    # Standard output is where Herdr draws.
-    for number in (1, 0):
-        path = client.files.get(number, "")
+    for number in (STDOUT, STDIN):
+        path = client.path_by_descriptor.get(number, "")
         if TERMINAL.fullmatch(path):
             return path
     return _skip(client.pid, "no terminal")
 
 
+def _shows_another_host(client):
+    """A forwarded client socket leads to a session on another host."""
+    return "HERDR_CLIENT_SOCKET_PATH" in client.env
+
+
 def _skip(pid, reason):
-    # Never log arguments or paths.
+    """Log only the pid and the reason: arguments and paths are private."""
     log.warning("skipped Herdr client %d: %s", pid, reason)
 
 
 def _linux_clients():
+    """Read `/proc`. Processes and files that go away meanwhile are left out."""
     uid = str(os.getuid())
     try:
         folders = list(Path(PROC).iterdir())
@@ -146,16 +156,17 @@ def _linux_clients():
             if not _is_client(argv):
                 continue
             status = _read(folder / "status")
-            ids = next(line for line in status.splitlines() if line.startswith("Uid:")).split()
-            if ids[1:3] != [uid, uid]:  # real and effective user
+            uids = next(line for line in status.splitlines() if line.startswith("Uid:")).split()
+            real_and_effective = uids[1:3]
+            if real_and_effective != [uid, uid]:
                 continue
         except (OSError, StopIteration):
-            continue  # gone, or not ours to look at
+            continue
         try:
             environ = _read(folder / "environ").split("\0")
             files = {}
             for link in (folder / "fd").iterdir():
-                with contextlib.suppress(FileNotFoundError):  # closed while we looked
+                with contextlib.suppress(FileNotFoundError):
                     files[int(link.name)] = str(link.readlink())
         except OSError:
             _skip(int(folder.name), "cannot inspect")
@@ -168,6 +179,7 @@ def _read(path):
 
 
 def _mac_clients():
+    """Ask `ps`, then `lsof`, which is in /usr/sbin: a hook's PATH may lack that."""
     uid = str(os.getuid())
     pids = []
     for line in _run(["ps", "-axww", "-o", "pid=,uid=,args="]).splitlines():
@@ -176,7 +188,6 @@ def _mac_clients():
             pids.append(int(fields[0]))
     if not pids:
         return []
-    # lsof is in /usr/sbin, which a hook's PATH may lack.
     lsof = shutil.which("lsof") or "/usr/sbin/lsof"
     wanted = ",".join(map(str, pids))
     files = {pid: {} for pid in pids}
@@ -186,20 +197,24 @@ def _mac_clients():
         if kind == "p":
             pid, number = int(value), None
         elif kind == "f":
-            number = int(value) if value.isdigit() else None  # not cwd, txt and the like
+            is_descriptor = value.isdigit()
+            number = int(value) if is_descriptor else None
         elif kind == "n" and number is not None and pid in files:
             files[pid][number] = value
     return [_Client(pid, files[pid], {}) for pid in pids]
 
 
 def _has_log(client):
-    return any(Path(path).name.startswith(LOG_NAME) for path in client.files.values())
+    return any(Path(path).name.startswith(LOG_NAME) for path in client.path_by_descriptor.values())
 
 
 def _run(command):
-    """Return the output of a command, or nothing if it cannot run."""
+    """Return the output of a command, or nothing if it cannot run.
+
+    The exit code is ignored: lsof exits with 1 when one process has gone, but still describes the
+    others.
+    """
     try:
-        # lsof exits with 1 when one process has gone, but still describes the others.
         return subprocess.run(
             command, capture_output=True, text=True, errors="replace", timeout=5
         ).stdout

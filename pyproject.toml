@@ -1,6 +1,3 @@
-# Settings for development tools only. The plugin has no dependencies and is not a Python package
-# to install: Herdr runs it from its checkout.
-
 [tool.ruff]
 target-version = "py39"
 line-length = 100
@@ -9,8 +6,8 @@ extend-exclude = [".ravdo", "*.md"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RET", "PTH", "ARG"]
 ignore = [
-    "S101", # asserts are fine
-    "S603", # every subprocess call here uses an argument list; no shell
+    "S101",
+    "S603",
 ]
 
 [tool.ruff.lint.per-file-ignores]

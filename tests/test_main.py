@@ -22,8 +22,7 @@ from herdr_termius import main
 
 ROOT = Path(__file__).resolve().parent.parent
 HOOK = [sys.executable, "-m", "herdr_termius.main"]
-# The events after which an agent may be gone. Closing a tab or a workspace runs only its own.
-GONE = (
+EVENTS_THAT_CAN_REMOVE_AN_AGENT = (
     "pane.closed",
     "pane.exited",
     "pane.agent_detected",
@@ -44,7 +43,7 @@ class Session(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.directory = Path(temp.name).resolve()
-        self.state = self.directory / "state"  # Herdr's to create; the hook may find it missing
+        self.state = self.directory / "state"
         self.master, slave = pty.openpty()
         self.addCleanup(os.close, self.master)
         self.addCleanup(os.close, slave)
@@ -192,8 +191,7 @@ class HookTest(Session):
         self.assertIn("cannot lock", err)
         self.assertEqual(self.received(), b"")
 
-    def test_two_hooks_at_once_leave_the_newest_status_in_place(self):
-        # The first read is slow, so without a lock the older status would be written last.
+    def test_a_hook_with_a_slow_read_does_not_overwrite_a_newer_status(self):
         started = self.directory / "started"
         self.fake(
             f'answer=$(cat "{self.directory}/panes")\n'
@@ -313,16 +311,16 @@ class ManifestTest(Session):
         self.assertEqual(manifest["id"], "herdr-termius")
         self.assertEqual(manifest["min_herdr_version"], "0.9.5")
         self.assertEqual(manifest["platforms"], ["linux", "macos"])
-        self.assertTrue(manifest["name"] and manifest["version"])  # Herdr requires both
+        self.assertTrue(manifest["name"] and manifest["version"])
         self.assertNotIn("build", manifest)
         self.assertEqual(
             manifest["events"][0],
             {"on": "pane.agent_status_changed", "command": ["python3", "-m", "herdr_termius.main"]},
         )
         hook = ["python3", "-m", "herdr_termius.main"]
-        for event in GONE:
+        for event in EVENTS_THAT_CAN_REMOVE_AN_AGENT:
             self.assertIn({"on": event, "command": hook}, manifest["events"])
-        self.assertEqual(len(manifest["events"]), 1 + len(GONE))
+        self.assertEqual(len(manifest["events"]), 1 + len(EVENTS_THAT_CAN_REMOVE_AN_AGENT))
         self.assertNotIn("startup", manifest)
 
     def hook_for(self, event):
@@ -334,11 +332,11 @@ class ManifestTest(Session):
         )
         self.assertEqual(self.hook(command), (0, ""))
 
-    def test_closing_a_blocked_pane_updates_the_status_within_two_seconds(self):
+    def test_each_way_to_close_a_pane_updates_the_status_through_its_own_event(self):
         for event in ("pane.closed", "tab.closed", "workspace.closed"):
             for others, expected in (
                 ([("working", "codex")], "state=working:app=codex"),
-                ([("unknown",)], "state=clear"),  # no agent remains
+                ([("unknown",)], "state=clear"),
             ):
                 with self.subTest(event=event, others=others):
                     self.panes(("blocked", "claude"), *others)
@@ -382,7 +380,7 @@ class LiveTest(unittest.TestCase):
                 ("blocked", "state=blocked:kind=question:app=claude"),
                 ("idle", "state=idle:app=claude"),
                 ("working", "state=working:app=claude"),
-                ("idle", "state=done:app=claude"),  # it finished in the open tab
+                ("idle", "state=done:app=claude"),
             ):
                 lab.report(pane, "claude", state)
                 deadline = time.monotonic() + 2

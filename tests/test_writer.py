@@ -12,8 +12,9 @@ from herdr_termius.writer import send
 
 REPORT = b"\x1b]7501;state=working:app=claude\x1b\\"
 LOGGER = "herdr_termius.writer"
-# The default limit is 100 ms; the rest is room for a loaded machine.
-SLOWEST = 0.15
+DEFAULT_LIMIT = 0.1
+ROOM_FOR_A_LOADED_MACHINE = 0.05
+SLOWEST = DEFAULT_LIMIT + ROOM_FOR_A_LOADED_MACHINE
 
 
 class PtyTest(unittest.TestCase):
@@ -56,8 +57,12 @@ class PtyTest(unittest.TestCase):
                 except BlockingIOError:
                     pass
             quiet = 0 if wrote else quiet + 1
-            # The kernel moves bytes to the reading end on its own, which can free space.
-            time.sleep(0.01)
+            self.let_the_kernel_free_space()
+
+    @staticmethod
+    def let_the_kernel_free_space():
+        """It moves bytes to the reading end on its own."""
+        time.sleep(0.01)
 
     def timed_send(self):
         start = time.monotonic()

@@ -1,4 +1,3 @@
-# Herdr plugin manifest. For local use: `herdr plugin link <this directory>`.
 id = "herdr-termius"
 name = "Termius status"
 version = "0.1.0"
@@ -9,8 +8,6 @@ platforms = ["linux", "macos"]
 [[events]]
 on = "pane.agent_status_changed"
 command = ["python3", "-m", "herdr_termius.main"]
-
-# An agent can go away without a status change. Closing a tab or a workspace runs no `pane.closed`.
 
 [[events]]
 on = "pane.closed"

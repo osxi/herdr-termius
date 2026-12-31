@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Runs the pinned ruff, a development tool. `tools/ruff --fetch` downloads it once.
 
-The wheel comes from PyPI, is checked against the hash below and lands in `.tools/` of the main
-checkout, which git ignores and all worktrees share. Nothing is installed on the system.
+`WHEELS` gives the path on `HOST` and the SHA-256 for each system and machine, copied from
+https://pypi.org/pypi/ruff/0.17.8/json. The wheel is checked against that hash and lands in
+`.tools/` of the main checkout, which git ignores and all worktrees share. Nothing is installed on
+the system.
 """
 
 import hashlib
@@ -17,7 +19,6 @@ from pathlib import Path
 
 VERSION = "0.17.8"
 HOST = "https://files.pythonhosted.org/packages/"
-# (system, machine): (path on HOST, SHA-256). From https://pypi.org/pypi/ruff/0.17.8/json
 WHEELS = {
     ("Linux", "x86_64"): (
         "7e/b2/8c90754ea9ee2adb2b91b2fcf9f38f5e2ca85b8f71c9dbc41f0c01c2fccb/"

@@ -1,7 +1,9 @@
 """Entry point of the plugin's hooks.
 
 Herdr names the session in HERDR_SOCKET_PATH and its own binary in HERDR_BIN_PATH. What goes wrong
-is logged to standard error, which `herdr plugin log` shows.
+is logged to standard error, which `herdr plugin log` shows. The logger has a fixed name because a
+hook runs this module as `__main__`. A hook has one second: `REPORT_LIMIT_SECONDS` leaves the rest
+to start Python.
 
 Known limitations:
 - A hook that waits too long for another one, or for Herdr, sends nothing; the next status change
@@ -30,12 +32,11 @@ from herdr_termius.osc7501 import APP, encode
 from herdr_termius.status import mark_finished, summarize
 from herdr_termius.writer import send
 
-log = logging.getLogger("herdr_termius.main")  # __name__ is "__main__" when run as the hook
+log = logging.getLogger("herdr_termius.main")
 
-# Seconds for one report. The rest of the hook's one second is for starting Python.
-LIMIT = 0.8
-# Between two attempts at the lock, in seconds.
-PAUSE = 0.01
+REPORT_LIMIT_SECONDS = 0.8
+LOCK_RETRY_SECONDS = 0.01
+KIND_WHEN_UNKNOWN = "question"
 
 
 class _TooSlow(BaseException):
@@ -43,12 +44,12 @@ class _TooSlow(BaseException):
 
 
 def report() -> bool:
-    """Send the session's current status to each of its clients. Return within `LIMIT`.
+    """Send the session's current status to each of its clients.
 
-    Return False, and log why, when the status could not be read or encoded. A terminal that
-    refuses the report is only logged.
+    Return within `REPORT_LIMIT_SECONDS`. Return False, and log why, when the status could not be
+    read or encoded. A terminal that refuses the report is only logged.
     """
-    deadline = time.monotonic() + LIMIT
+    deadline = time.monotonic() + REPORT_LIMIT_SECONDS
     for name in ("HERDR_SOCKET_PATH", "HERDR_PLUGIN_STATE_DIR"):
         if not os.environ.get(name):
             log.error("not run by Herdr: %s is missing", name)
@@ -79,6 +80,9 @@ def send_status(
     The caller holds the session's lock: the status is read only then, so that the last to hold it
     sends the newest. `command` is Herdr's binary, as in `read_panes`. `started` is the pane whose
     agent has just begun to work: a hook can run so late that the agent has stopped again.
+
+    Terminals are written to outside `_time_limit`, which could cut a report in half and garble the
+    screen. `send` has its own limit.
     """
     try:
         with _time_limit(deadline):
@@ -88,11 +92,9 @@ def send_status(
             panes = _follow(panes, folder, socket_path, started)
             summary = summarize(panes)
             agent = summary.agent if summary.agent and APP.fullmatch(summary.agent) else None
-            # Herdr does not say why an agent is blocked.
-            kind = "question" if summary.state == "blocked" else None
+            kind = KIND_WHEN_UNKNOWN if summary.state == "blocked" else None
             data = encode(summary.state, agent, kind)
             ttys = find(socket_path)
-        # Outside the time limit, which could cut a report in half. `send` has its own.
         for tty in ttys:
             send(tty, data, timeout=max(0, min(0.1, deadline - time.monotonic())))
         return True
@@ -107,10 +109,7 @@ def send_status(
 def _follow(panes, folder, socket_path, started):
     """Mark finished agents as done, with the panes remembered from the last report."""
     path = folder / f"worked-{_session(socket_path)}.json"
-    try:
-        server = Path(socket_path).stat().st_mtime_ns  # a new server makes a new socket
-    except OSError:
-        server = 0
+    server = _server_start(socket_path)
     before = set()
     with contextlib.suppress(OSError, ValueError, KeyError, TypeError, RecursionError):
         stored = json.loads(path.read_text(encoding="utf-8"))
@@ -123,6 +122,14 @@ def _follow(panes, folder, socket_path, started):
         except OSError as error:
             log.warning("cannot remember which agents worked: %s", error.strerror or error)
     return panes
+
+
+def _server_start(socket_path):
+    """Tell one server from the next: a new server makes a new socket."""
+    try:
+        return Path(socket_path).stat().st_mtime_ns
+    except OSError:
+        return 0
 
 
 def _store(path, value):
@@ -152,9 +159,9 @@ def lock_session(folder: Path, socket_path: str, deadline: float) -> int:
             with contextlib.suppress(BlockingIOError):
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 return fd
-            if time.monotonic() + PAUSE >= deadline:
+            if time.monotonic() + LOCK_RETRY_SECONDS >= deadline:
                 raise TimeoutError("another process still holds it")
-            time.sleep(PAUSE)
+            time.sleep(LOCK_RETRY_SECONDS)
     except OSError:
         os.close(fd)
         raise

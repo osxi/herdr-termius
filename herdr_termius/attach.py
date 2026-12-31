@@ -21,7 +21,7 @@ from herdr_termius.osc7501 import encode
 from herdr_termius.writer import send
 
 PLUGIN_ID = "herdr-termius"
-LIMIT = 2.0
+ATTACH_LIMIT_SECONDS = 2.0
 STDOUT = 1
 
 
@@ -38,7 +38,7 @@ def before(args: list[str]) -> Optional[int]:
     socket_path = read_session_socket(session, herdr)
     if not socket_path or not read_plugin_enabled(PLUGIN_ID, herdr):
         return None
-    deadline = time.monotonic() + LIMIT
+    deadline = time.monotonic() + ATTACH_LIMIT_SECONDS
     folder = state_folder()
     lock = main.lock_session(folder, socket_path, deadline)
     terminal = os.ttyname(STDOUT)
@@ -56,7 +56,9 @@ def after(args: list[str]) -> None:
     lock = None
     try:
         if socket_path:
-            lock = main.lock_session(state_folder(), socket_path, time.monotonic() + LIMIT)
+            lock = main.lock_session(
+                state_folder(), socket_path, time.monotonic() + ATTACH_LIMIT_SECONDS
+            )
     except OSError:
         pass
     finally:

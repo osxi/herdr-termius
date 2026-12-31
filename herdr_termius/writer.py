@@ -11,27 +11,27 @@ import time
 
 log = logging.getLogger(__name__)
 
-# Never block, never become the controlling terminal, never follow a link.
-FLAGS = os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK | os.O_NOFOLLOW
+NON_INTRUSIVE_FLAGS = os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK | os.O_NOFOLLOW
 
-# Between two attempts at a refused write, in seconds.
-PAUSE = 0.002
+RETRY_SECONDS = 0.002
 
 
 def send(tty: str, report: bytes, timeout: float = 0.1) -> bool:
-    """Write one report to `tty`. Return True when all of it was written; never wait past `timeout`.
+    """Write one report to `tty`. Return True when all of it was written.
 
-    Only a terminal owned by this user is written to. Failures are logged, not raised.
+    Never wait past `timeout`. Only a terminal owned by this user is written to. That is checked on
+    the opened file, because the path can change in between. It is opened so that a write never
+    blocks, never makes it our controlling terminal and never follows a link. Failures are logged,
+    not raised.
     """
     try:
-        fd = os.open(tty, FLAGS)
+        fd = os.open(tty, NON_INTRUSIVE_FLAGS)
     except (OSError, ValueError) as error:
         log.warning("cannot open %r: %s", tty, error)
         return False
     try:
-        # Check what was opened, not the path: the path can change under us.
-        info = os.fstat(fd)
-        if not (stat.S_ISCHR(info.st_mode) and info.st_uid == os.getuid() and os.isatty(fd)):
+        opened = os.fstat(fd)
+        if not (stat.S_ISCHR(opened.st_mode) and opened.st_uid == os.getuid() and os.isatty(fd)):
             log.warning("refused %r: not a terminal owned by this user", tty)
             return False
         return _write(fd, tty, report, time.monotonic() + timeout)
@@ -49,9 +49,9 @@ def _write(fd: int, tty: str, report: bytes, deadline: float) -> bool:
         with contextlib.suppress(BlockingIOError):
             rest = rest[os.write(fd, rest) :]
         if rest:
-            if time.monotonic() + PAUSE >= deadline:
+            if time.monotonic() + RETRY_SECONDS >= deadline:
                 sent = len(report) - len(rest)
                 log.warning("gave up on %r after %d of %d bytes", tty, sent, len(report))
                 return False
-            time.sleep(PAUSE)
+            time.sleep(RETRY_SECONDS)
     return True

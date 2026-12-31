@@ -3,8 +3,7 @@
 from collections.abc import Iterable
 from typing import NamedTuple, Optional
 
-# Most urgent first.
-ORDER = ("blocked", "working", "done", "idle")
+MOST_URGENT_FIRST = ("blocked", "working", "done", "idle")
 
 
 class Pane(NamedTuple):
@@ -20,7 +19,6 @@ class Summary(NamedTuple):
     agent: Optional[str]
 
 
-# Nothing to show: no pane has an agent with a known status.
 CLEAR = Summary("clear", None)
 
 
@@ -31,6 +29,9 @@ def mark_finished(
 
     `worked` names the panes whose agent has worked and not been blocked since. `started` names one
     that began to work, which the panes may no longer show. Return the panes and the new `worked`.
+
+    Idle after blocked stays idle: the user refused a request. So does idle after Herdr's own done:
+    the user has seen it.
     """
     worked = {*worked, started}
     marked, still = [], set()
@@ -38,7 +39,6 @@ def mark_finished(
         if pane.agent and pane.pane_id:
             if pane.status == "working":
                 still.add(pane.pane_id)
-            # Idle after blocked is a refused request; idle after Herdr's own done has been seen.
             elif pane.pane_id in worked and pane.status not in ("blocked", "done"):
                 still.add(pane.pane_id)
                 if pane.status == "idle":
@@ -48,9 +48,12 @@ def mark_finished(
 
 
 def summarize(panes: Iterable[Pane]) -> Summary:
-    """Return the most urgent status. Unknown statuses and panes without an agent do not count."""
-    known = [pane for pane in panes if pane.agent and pane.status in ORDER]
-    for state in ORDER:
+    """Return the most urgent status. Unknown statuses and panes without an agent do not count.
+
+    `CLEAR` means that nothing is left to show.
+    """
+    known = [pane for pane in panes if pane.agent and pane.status in MOST_URGENT_FIRST]
+    for state in MOST_URGENT_FIRST:
         agents = {pane.agent for pane in known if pane.status == state}
         if agents:
             return Summary(state, agents.pop() if len(agents) == 1 else None)
