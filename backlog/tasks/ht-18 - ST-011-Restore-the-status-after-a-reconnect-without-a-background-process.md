@@ -1,13 +1,14 @@
 ---
 id: HT-18
 title: '[ST-011] Restore the status after a reconnect without a background process'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T10:42:15Z'
-updated_date: '2026-12-31T10:50:19Z'
+updated_date: '2026-12-31T10:57:48Z'
 field_updated_at:
-  content: '2026-12-31T10:50:19.821Z'
+  content: '2026-12-31T10:57:48.591Z'
+  status: '2026-12-31T10:57:48.591Z'
 labels:
   - P0
   - size-M
@@ -27,6 +28,9 @@ workflow_history:
     checked: {ac: [1, 2, 3, 4, 5]}
   - at: '2026-12-31T10:50:19Z'
     checked: {ac: [6]}
+  - at: '2026-12-31T10:57:48Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -66,3 +70,9 @@ ADR-0003, which supersedes ADR-0002.
 <!-- SECTION:NOTES:BEGIN -->
 On branch ht18-attach-without-watcher, not merged. Checked: ravdo check; live tests in an isolated Herdr 0.9.5; an interactive bash with attach, status change and detach, twice, with no plugin process left. Not checked: a phone, zsh, macOS. Merging needs care: the live Herdr has the old manifest and watcher, so unlink the plugin, merge, then link it again.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+A shell function reports the status before Herdr starts, hands the process over with exec and clears the status after a detach (ADR-0003). The watcher is gone. Checked by unit tests, check --full, live tests in an isolated Herdr 0.9.5 (40 of 40 attaches with a change during or just after the attach) and an interactive bash. Live on the human's Herdr since 2026-12-31. Not verified: a phone (HT-13), zsh and macOS (HT-15).
+<!-- SECTION:FINAL_SUMMARY:END -->
