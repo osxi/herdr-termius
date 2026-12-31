@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -124,19 +125,34 @@ class LinuxTest(unittest.TestCase):
         self.process(11, log=os.path.realpath(real))
         self.assertEqual(clients.find_clients(f"{self.proc}/link/herdr.sock"), ["/dev/pts/1"])
 
-    def test_each_client_process_is_told_apart_even_on_one_tty(self):
-        self.process(11)
-        first = clients.find_client_processes(SOCKET)
-        self.assertEqual(first, [clients.Terminal(11, "/dev/pts/1")])
-        shutil.rmtree(self.proc / "11")
-        self.process(12)
-        second = clients.find_client_processes(SOCKET)
-        self.assertEqual(second, [clients.Terminal(12, "/dev/pts/1")])
+    def test_a_client_that_is_still_starting_is_waited_for(self):
+        folder = self.process(11, log=None)
+        log = folder / "fd" / "3"
+        timer = threading.Timer(0.05, lambda: log.symlink_to(f"{HOME}/herdr-client.log"))
+        timer.start()
+        self.addCleanup(timer.join)
+        self.assertEqual(clients.find_clients(SOCKET), ["/dev/pts/1"])
 
     def test_a_process_that_has_gone_is_ignored(self):
         (self.proc / "99").mkdir()
         self.process(11)
         self.assertEqual(clients.find_clients(SOCKET), ["/dev/pts/1"])
+
+
+class AttachSessionTest(unittest.TestCase):
+    def test_the_session_an_attach_names(self):
+        for args, env, expected in (
+            ([], {}, "default"),
+            ([], {"HERDR_SESSION": "two"}, "two"),
+            (["--session", "one"], {"HERDR_SESSION": "two"}, "one"),
+            (["--session=one", "--handoff"], {}, "one"),
+            (["session", "attach", "one"], {}, "one"),
+            (["pane", "list"], {}, None),
+            (["--remote", "host"], {}, None),
+            (["--help"], {}, None),
+        ):
+            with self.subTest(args=args, env=env):
+                self.assertEqual(clients.attach_session(args, env), expected)
 
 
 PS = """\
@@ -195,48 +211,6 @@ class MacTest(unittest.TestCase):
         del self.files[501]
         with self.assertLogs(LOGGER):
             self.assertEqual(clients.find_clients(SOCKET), ["/dev/ttys004"])
-
-    def lsof_runs(self):
-        return sum(Path(command[0]).name == "lsof" for command in self.commands)
-
-    def test_lsof_runs_only_when_the_client_processes_change(self):
-        cache = clients.Cache()
-        expected = [clients.Terminal(501, "/dev/ttys001"), clients.Terminal(504, "/dev/ttys004")]
-        for _ in range(3):
-            self.assertEqual(clients.find_client_processes(SOCKET, cache), expected)
-        self.assertEqual(self.lsof_runs(), 1)
-        self.ps = PS.replace("  501  1000 herdr\n", "  601  1000 herdr\n")
-        self.files[601] = lsof(601, "/dev/ttys001", HOME)
-        found = clients.find_client_processes(SOCKET, cache)
-        self.assertIn(clients.Terminal(601, "/dev/ttys001"), found)
-        self.assertEqual(self.lsof_runs(), 2)
-
-    def test_lsof_is_asked_again_about_a_client_that_has_no_log_yet(self):
-        cache = clients.Cache()
-        self.files[501] = lsof(501, "/dev/ttys001", None)
-        with self.assertLogs(LOGGER):
-            clients.find_client_processes(SOCKET, cache)
-        self.files[501] = lsof(501, "/dev/ttys001", HOME)
-        self.assertEqual(len(clients.find_client_processes(SOCKET, cache)), 2)
-        clients.find_client_processes(SOCKET, cache)
-        self.assertEqual(self.lsof_runs(), 2)
-
-    def test_a_client_that_never_opens_a_log_stops_costing_lsof(self):
-        cache = clients.Cache()
-        self.files[501] = lsof(501, "/dev/ttys001", None)
-        with self.assertLogs(LOGGER):
-            for _ in range(30):
-                clients.find_client_processes(SOCKET, cache)
-        self.assertEqual(self.lsof_runs(), 10)
-
-    def test_a_failed_lsof_is_not_remembered(self):
-        cache = clients.Cache()
-        files, self.files = self.files, {}
-        with self.assertLogs(LOGGER):
-            for _ in range(12):
-                clients.find_client_processes(SOCKET, cache)
-        self.files = files
-        self.assertEqual(len(clients.find_client_processes(SOCKET, cache)), 2)
 
     def test_no_lsof_without_clients(self):
         self.ps = "  502  1000 herdr server\n"

@@ -14,5 +14,6 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
+"attach.py" = ["S606"]
 "tests/*" = ["S", "ARG"]
 "tools/*" = ["S"]

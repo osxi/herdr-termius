@@ -322,7 +322,8 @@ class ManifestTest(Session):
         hook = ["python3", "-m", "herdr_termius.main"]
         for event in GONE:
             self.assertIn({"on": event, "command": hook}, manifest["events"])
-        self.assertEqual(len(manifest["events"]), 2 + len(GONE))  # one starts the watcher
+        self.assertEqual(len(manifest["events"]), 1 + len(GONE))
+        self.assertNotIn("startup", manifest)
 
     def hook_for(self, event):
         """Run what the manifest names for `event` to send the status."""

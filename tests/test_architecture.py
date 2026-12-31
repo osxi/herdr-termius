@@ -17,7 +17,7 @@ ALLOWED = {
     "clients": {"status", "osc7501"},
     "writer": {"status", "osc7501", "herdr", "clients"},
     "main": {"status", "osc7501", "herdr", "clients", "writer"},
-    "watcher": {"status", "osc7501", "herdr", "clients", "writer", "main"},
+    "attach": {"status", "osc7501", "herdr", "clients", "writer", "main"},
 }
 
 # In the standard library of a newer Python, but not in 3.9.

@@ -19,7 +19,8 @@ Herdr users who connect from Termius on iPhone or iPad.
 
 1. **Tell the truth.** A stale or wrong status is worse than none.
 2. **Never disturb the terminal.** No garbled screen and no slowdown in Herdr.
-3. **Install and forget.** One install command, no account and no setup.
+3. **Install and forget.** One install command, one line in the shell startup, no
+   account and no background process.
 
 ## Core loop or main journeys
 

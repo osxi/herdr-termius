@@ -10,8 +10,7 @@ Known limitations:
 - A client started with an option not listed in `_is_client` is not found.
 - macOS: a client's environment is not read, so a custom socket path of a client goes unnoticed,
   and a program path with spaces is not recognized.
-- macOS with a `Cache`: a client that shows no log within `LOOKS` calls is not asked about again
-  until the set of client processes changes.
+- A client that shows no log within `STARTING` seconds is skipped.
 """
 
 import contextlib
@@ -21,6 +20,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple, Optional
 
@@ -29,26 +30,10 @@ log = logging.getLogger(__name__)
 PROC = "/proc"
 SOCKET_NAME = "herdr.sock"
 LOG_NAME = "herdr-client.log"
+DEFAULT_SESSION = "default"
 TERMINAL = re.compile(r"/dev/(pts/\d+|tty\w+)")
-# macOS: how often lsof is asked about the same processes while one of them shows no log.
-LOOKS = 10
-
-
-class Terminal(NamedTuple):
-    """One client process and its tty. A reconnect often gets the same tty, not the same pid."""
-
-    pid: int
-    tty: str
-
-
-class Cache:
-    """What lsof said last (macOS), so that it runs only when the client processes change."""
-
-    def __init__(self):
-        self.pids = None
-        self.found = []
-        self.looks = 0
-        self.complete = False
+STARTING = 0.2
+PAUSE = 0.01
 
 
 class _Client(NamedTuple):
@@ -58,28 +43,43 @@ class _Client(NamedTuple):
 
 
 def find_clients(socket_path: str) -> list[str]:
-    """Return the ttys of this user's clients attached to the session behind `socket_path`."""
-    return sorted({client.tty for client in find_client_processes(socket_path)})
+    """Return the ttys of this user's clients attached to the session behind `socket_path`.
 
-
-def find_client_processes(socket_path: str, cache: Optional[Cache] = None) -> list[Terminal]:
-    """Like `find_clients`, but one entry for each client process.
-
-    Pass the same `cache` on every call when asking again and again.
+    A client that has just started has no log yet; wait up to `STARTING` seconds for it.
     """
     if Path(socket_path).name != SOCKET_NAME:
         log.warning("custom socket path: cannot tell which clients belong to this session")
         return []
     wanted = os.path.realpath(Path(socket_path).parent)
     if sys.platform.startswith("linux"):
-        found = _linux_clients()
+        list_clients = _linux_clients
     elif sys.platform == "darwin":
-        found = _mac_clients(cache)
+        list_clients = _mac_clients
     else:
         log.warning("cannot find clients on this system")
         return []
-    ttys = ((client.pid, _tty_in_session(client, wanted)) for client in found)
-    return sorted(Terminal(pid, tty) for pid, tty in ttys if tty)
+    deadline = time.monotonic() + STARTING
+    found = list(list_clients())
+    while not all(map(_has_log, found)) and time.monotonic() < deadline:
+        time.sleep(PAUSE)
+        found = list(list_clients())
+    return sorted({tty for client in found if (tty := _tty_in_session(client, wanted))})
+
+
+def attach_session(args: Sequence[str], env: Mapping[str, str]) -> Optional[str]:
+    """Return the session that `herdr` attaches to with these arguments, or None if it does not."""
+    if not _is_client(["herdr", *args]):
+        return None
+    name = env.get("HERDR_SESSION")
+    rest = iter(args)
+    for arg in rest:
+        if arg == "--session":
+            name = next(rest, None)
+        elif arg.startswith("--session="):
+            name = arg.partition("=")[2]
+        elif arg == "attach":
+            name = next(rest, None)
+    return name or DEFAULT_SESSION
 
 
 def _is_client(argv):
@@ -167,7 +167,7 @@ def _read(path):
     return os.fsdecode(path.read_bytes())
 
 
-def _mac_clients(cache):
+def _mac_clients():
     uid = str(os.getuid())
     pids = []
     for line in _run(["ps", "-axww", "-o", "pid=,uid=,args="]).splitlines():
@@ -176,8 +176,6 @@ def _mac_clients(cache):
             pids.append(int(fields[0]))
     if not pids:
         return []
-    if cache and cache.pids == pids and (cache.complete or cache.looks >= LOOKS):
-        return cache.found
     # lsof is in /usr/sbin, which a hook's PATH may lack.
     lsof = shutil.which("lsof") or "/usr/sbin/lsof"
     wanted = ",".join(map(str, pids))
@@ -191,13 +189,7 @@ def _mac_clients(cache):
             number = int(value) if value.isdigit() else None  # not cwd, txt and the like
         elif kind == "n" and number is not None and pid in files:
             files[pid][number] = value
-    found = [_Client(pid, files[pid], {}) for pid in pids]
-    # An lsof that described nothing failed; do not remember that.
-    if cache and any(files.values()):
-        cache.looks = cache.looks + 1 if cache.pids == pids else 1
-        cache.pids, cache.found = pids, found
-        cache.complete = all(map(_has_log, found))
-    return found
+    return [_Client(pid, files[pid], {}) for pid in pids]
 
 
 def _has_log(client):

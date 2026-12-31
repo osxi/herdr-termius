@@ -93,16 +93,15 @@ class ReadPluginTest(unittest.TestCase):
         return self.answer(json.dumps({"result": {"plugins": listed}}), status)
 
     def read(self, command, timeout=5):
-        return herdr.read_plugin_enabled("herdr-termius", self.ROOT, command, timeout)
+        return herdr.read_plugin_enabled("herdr-termius", command, timeout)
 
-    def test_the_plugin_enabled_with_the_same_root(self):
+    def test_the_plugin_enabled(self):
         command = self.listed(("other", False, "/x"), ("herdr-termius", True, self.ROOT + "/"))
         self.assertIs(self.read(command), True)
 
-    def test_the_plugin_disabled_removed_or_installed_elsewhere(self):
+    def test_the_plugin_disabled_or_removed(self):
         for plugins in (
             [("herdr-termius", False, self.ROOT)],
-            [("herdr-termius", True, "/srv/demo/other")],
             [],
         ):
             with self.subTest(plugins=plugins):

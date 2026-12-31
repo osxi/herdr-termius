@@ -31,12 +31,3 @@ command = ["python3", "-m", "herdr_termius.main"]
 [[events]]
 on = "workspace.closed"
 command = ["python3", "-m", "herdr_termius.main"]
-
-# The watcher restores the status after a reconnect (ADR-0002). One runs per server; a start that
-# finds another exits. The event covers a server that was already running at install.
-[[startup]]
-command = ["python3", "-m", "herdr_termius.watcher", "--startup"]
-
-[[events]]
-on = "pane.agent_status_changed"
-command = ["python3", "-m", "herdr_termius.watcher"]

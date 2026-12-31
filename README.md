@@ -53,10 +53,15 @@ After the repository is published, this will work too. It does not work yet:
 herdr plugin install osxi/herdr-termius
 ```
 
-There is nothing to configure.
+Then add this line to `~/.bashrc` on the host and log in again:
 
-**Nothing is sent until an agent changes status once after linking.** That first change also starts
-a small background process, the watcher. The watcher sends the status again when you reconnect.
+```sh
+. /path/to/herdr-termius/shell/herdr.sh
+```
+
+It makes `herdr` send the current status before it attaches, so Termius has it after every reconnect,
+and clear it when you detach. Herdr itself starts as usual. Without this line, Termius shows nothing
+after a reconnect until an agent changes status. The file is written for zsh too, but that is untested.
 
 ## Check that it works
 
@@ -68,8 +73,8 @@ a small background process, the watcher. The watcher sends the status again when
 herdr plugin log list --plugin herdr-termius
 ```
 
-Finished commands should have succeeded. One command stays listed as running: that is the watcher,
-and it is normal. If something went wrong, the entry says why.
+Commands should have succeeded. If something went wrong, the entry says why. Problems while attaching
+are printed in your shell instead.
 
 The log shows that the plugin ran. It does not show what Termius displays.
 
@@ -101,18 +106,16 @@ only when one kind of agent holds that status.
 ## Known limitations
 
 - No alerts while iOS has suspended Termius (see above).
-- After you detach from Herdr, an old status can stay until the connection closes.
+- The status on attach and detach needs the line in `~/.bashrc`, and `herdr` typed in that shell. A
+  script or `command herdr` skips it. An old status can then stay until the connection closes.
 - `done` can stay until the agent works again, even if you have already seen the result. An agent
   that you interrupt also counts as done.
 - Herdr does not say why an agent is blocked, so a permission request is reported as a question.
 - A status can get lost on a slow connection with much output. The next status change corrects it.
-  The same applies if a new client cannot be reached within about 10 seconds.
 - If your phone stops reading in the middle of a report, the screen could show garbled text.
 - Clients started with `herdr --remote`, `herdr terminal attach` or `herdr agent attach` get no
   status. Neither do clients started with options other than `--session` and `--handoff`, or
   setups with a custom socket path.
-- After an update, the old watcher keeps running until you remove the plugin or restart the Herdr
-  server.
 - macOS is untested. It needs `ps` and `lsof`, and a report there might garble the screen.
 
 The reasons are in [docs/records](docs/records/README.md) and [docs/research](docs/research).
@@ -131,12 +134,12 @@ If you installed it with `herdr plugin install`:
 herdr plugin uninstall herdr-termius
 ```
 
-The watcher ends by itself within about 35 seconds. A status that Termius already has can stay until
-the connection closes.
+Remove the line from `~/.bashrc` too. A status that Termius already has can stay until the connection
+closes.
 
 ## Update a linked checkout
 
-Unlink the plugin, wait a minute for the watcher to end, update the checkout, and link it again.
+Unlink the plugin, update the checkout, and link it again.
 
 ## License
 
