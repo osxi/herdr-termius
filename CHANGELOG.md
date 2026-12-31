@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- No warning in the plugin log for a Herdr client that ends while the plugin looks at it.
+
 ## 0.1.0 - 2026-12-31
 
 A preview, tested on Linux with Herdr 0.9.5 and with Termius 8.3 on one phone.

@@ -1,8 +1,13 @@
-"""Finding the client terminals, from synthetic process lists in the Linux and macOS formats."""
+"""Finding the client terminals, from synthetic process lists in the Linux and macOS formats.
+
+A client that ends during the look is a real child process.
+"""
 
 import os
 import shutil
+import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -105,6 +110,23 @@ class LinuxTest(unittest.TestCase):
         (self.process(11) / "environ").unlink()
         self.assert_skipped_and_logged()
 
+    def test_a_client_whose_descriptors_vanish_as_it_ends_is_left_out_silently(self):
+        folder = self.process(11, log=None)
+        read = clients._read
+
+        def end_during_the_look(path):
+            content = read(path)
+            if path.name == "environ":
+                (folder / "cmdline").write_bytes(b"")
+            return content
+
+        no_time_for_a_second_look = mock.patch.object(clients, "STARTING_SECONDS", 0)
+        ending = mock.patch.object(clients, "_read", end_during_the_look)
+        warnings = mock.patch.object(clients.log, "warning")
+        with no_time_for_a_second_look, ending, warnings as warning:
+            self.assertEqual(clients.find_clients(SOCKET), [])
+        warning.assert_not_called()
+
     def test_a_client_without_a_terminal_is_skipped(self):
         self.process(11, tty="/dev/null")
         self.assert_skipped_and_logged()
@@ -137,6 +159,47 @@ class LinuxTest(unittest.TestCase):
         (self.proc / "99").mkdir()
         self.process(11)
         self.assertEqual(clients.find_clients(SOCKET), ["/dev/pts/1"])
+
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "needs /proc")
+class EndingProcessTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.client = subprocess.Popen(["herdr"], executable="cat", stdin=subprocess.PIPE, env={})
+        self.addCleanup(self.client.communicate)
+        self.addCleanup(self.client.kill)
+        Path(temp.name, str(self.client.pid)).symlink_to(f"/proc/{self.client.pid}")
+        patch = mock.patch.object(clients, "PROC", temp.name)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def kill(self):
+        os.kill(self.client.pid, signal.SIGKILL)
+        os.waitid(os.P_PID, self.client.pid, os.WEXITED | os.WNOWAIT)
+
+    def kill_and_reap(self):
+        self.kill()
+        self.client.wait()
+
+    def assert_left_out_silently_after(self, end):
+        read = clients._read
+
+        def end_before_the_environment(path):
+            if path.name == "environ":
+                end()
+            return read(path)
+
+        ending = mock.patch.object(clients, "_read", end_before_the_environment)
+        with ending, mock.patch.object(clients.log, "warning") as warning:
+            self.assertEqual(clients.find_clients(SOCKET), [])
+        warning.assert_not_called()
+
+    def test_a_client_that_becomes_a_zombie_during_the_look_is_left_out_silently(self):
+        self.assert_left_out_silently_after(self.kill)
+
+    def test_a_client_that_is_reaped_during_the_look_is_left_out_silently(self):
+        self.assert_left_out_silently_after(self.kill_and_reap)
 
 
 class AttachSessionTest(unittest.TestCase):
