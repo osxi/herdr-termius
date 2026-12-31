@@ -4,6 +4,9 @@ A [Herdr](https://herdr.dev) plugin that sends the status of your coding agents 
 [Termius](https://termius.com) on iPhone or iPad. It is meant to let you see when an agent waits for
 you or has finished, without opening each pane.
 
+**Version 0.1.0 is a preview.** It was tested on Linux with Herdr 0.9.5, and with Termius 8.3 on one
+phone. Other setups may behave differently.
+
 The plugin sends the status with OSC 7501, a terminal sequence for program status. On a real device,
 the Connections screen in Termius showed "Working" while an agent worked, and notifications
 appeared when it finished and when it was waiting for an answer.
@@ -31,6 +34,7 @@ On the host that runs Herdr:
 
 - Linux. macOS is not supported yet: nobody has run the plugin on a Mac.
 - Herdr 0.9.5 or later.
+- Git, which Herdr uses to install plugins.
 - Python 3.9 or later, available as `python3` on the `PATH` of the Herdr server. There are no other
   packages to install.
 
@@ -40,26 +44,20 @@ On your phone or tablet:
 
 ## Install
 
-Get a checkout of this repository on the Herdr host and keep it: Herdr runs the plugin from that
-directory. Then link it:
-
-```sh
-herdr plugin link /path/to/herdr-termius
-```
-
-After the repository is published, this will work too. It does not work yet:
-
 ```sh
 herdr plugin install osxi/herdr-termius
 ```
 
-Then add this line to `~/.bashrc` on the host, or to `~/.zshrc` if you use zsh, and log in again:
+Then add this line to the end of `~/.bashrc` on the host, or of `~/.zshrc` if you use zsh, and log in
+again:
 
 ```sh
-. /path/to/herdr-termius/shell/herdr.sh
+herdr_termius="$(herdr plugin list --plugin herdr-termius --json | python3 -c 'import json, sys; print(json.load(sys.stdin)["result"]["plugins"][0]["plugin_root"])' 2>/dev/null)" && . "$herdr_termius/shell/herdr.sh"
 ```
 
-It makes `herdr` send the current status before it attaches, so Termius has it after every reconnect,
+It asks Herdr where the plugin is, because that directory changes with every update.
+
+The line makes `herdr` send the current status before it attaches, so Termius has it after every reconnect,
 and clear it when you detach. Herdr itself starts as usual. Without this line, Termius shows nothing
 after a reconnect until an agent changes status. Tested with bash, and with zsh 5.9 on Linux.
 
@@ -131,26 +129,34 @@ extra `done`. Termius 8.3 notified for it in a test on one phone, with Safari in
 
 The reasons are in [docs/records](docs/records/README.md) and [docs/research](docs/research).
 
-## Remove
-
-If you linked a checkout:
+## Update
 
 ```sh
-herdr plugin unlink herdr-termius
+herdr plugin update herdr-termius
 ```
 
-If you installed it with `herdr plugin install`:
+Then log in again, so that your shell uses the new version too.
+
+## Remove
 
 ```sh
 herdr plugin uninstall herdr-termius
 ```
 
-Remove the line from `~/.bashrc` or `~/.zshrc` too. A status that Termius already has can stay until the connection
-closes.
+Remove the line from `~/.bashrc` or `~/.zshrc` too. A status that Termius already has can stay until the
+connection closes.
 
-## Update a linked checkout
+## Run it from a checkout
 
-Unlink the plugin, update the checkout, and link it again.
+To change the plugin, link a checkout instead of installing it. Herdr then runs it from that directory,
+and the line for the shell startup stays the same:
+
+```sh
+herdr plugin link /path/to/herdr-termius
+```
+
+To update it, unlink the plugin with `herdr plugin unlink herdr-termius`, update the checkout, and link
+it again.
 
 ## License
 

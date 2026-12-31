@@ -22,6 +22,7 @@ BLOCKED = report("state=blocked:kind=question:app=claude")
 DONE = report("state=done:app=claude")
 CLEAR = report("state=clear")
 STATUS = re.compile(rb"\x1b\]7501;[^\x1b]*\x1b\\")
+STARTUP_LINE = re.compile(r"^herdr_termius=.*$", re.MULTILINE)
 LIVE_SHELL = os.environ.get("HERDR_TERMIUS_LIVE_SHELL", "bash")
 
 RECORD_SIGNALS = """#!/bin/sh
@@ -55,6 +56,11 @@ else:
     os.write(1, b"<herdr>")
     sys.exit(7)
 """
+
+
+def startup_line_in_the_readme():
+    (line,) = STARTUP_LINE.findall((ROOT / "README.md").read_text(encoding="utf-8"))
+    return line
 
 
 class Terminal:
@@ -138,7 +144,7 @@ class AttachTest(unittest.TestCase):
 
     def test_the_line_in_the_shell_startup_works_when_a_person_types_herdr(self):
         for startup in (".bashrc", ".zshrc"):
-            (self.home / startup).write_text(f'. "{ROOT}/shell/herdr.sh"\n')
+            (self.home / startup).write_text(startup_line_in_the_readme() + "\n")
         os.write(self.terminal.master, b"herdr; herdr; exit\n")
         subprocess.run(
             [shutil.which(self.SHELL), "-i"],
@@ -153,6 +159,20 @@ class AttachTest(unittest.TestCase):
         )
         seen = re.findall(STATUS.pattern + rb"|<herdr>", self.terminal.received())
         self.assertEqual(seen, [WORKING, b"<herdr>", CLEAR] * 2)
+
+    def test_the_line_in_the_shell_startup_is_quiet_once_the_plugin_is_removed(self):
+        (self.home / "plugins").write_text(json.dumps({"result": {"plugins": []}}))
+        done = subprocess.run(
+            [shutil.which(self.SHELL), "-c", f"{startup_line_in_the_readme()}\nherdr"],
+            stdin=self.terminal.slave,
+            stdout=self.terminal.slave,
+            stderr=subprocess.PIPE,
+            env=self.env,
+            cwd=self.home,
+            timeout=20,
+        )
+        self.assertEqual((done.returncode, done.stderr), (7, b""))
+        self.assertEqual(self.terminal.received(), b"<herdr>")
 
     def test_each_way_to_name_a_session_reports_that_session(self):
         self.session("one", "blocked")

@@ -1,9 +1,15 @@
 ---
 id: HT-23
 title: '[RL-002] Publish 0.1.0 as a preview'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-31T19:11:57Z'
+updated_date: '2026-12-31T19:18:50Z'
+field_updated_at:
+  status: '2026-12-31T19:18:50.345Z'
+  assignee: '2026-12-31T19:18:50.345Z'
+  content: '2026-12-31T19:18:50.345Z'
 labels:
   - P2
   - size-S
@@ -17,6 +23,10 @@ ordinal: 23000
 workflow_history:
   - at: '2026-12-31T19:11:57Z'
     status: To Do
+  - at: '2026-12-31T19:18:50Z'
+    from: To Do
+    status: In Progress
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -51,8 +61,18 @@ ADR-0001, ADR-0003, CDR-0001 to CDR-0003, HT-16.
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The history was read for private data and the result is recorded
+- [x] #1 The history was read for private data and the result is recorded
 - [ ] #2 The README install steps were followed literally in an isolated Herdr and work
 - [ ] #3 The human approved making the repository public, with the date
 - [ ] #4 The tag and the GitHub pre-release exist, and an install from GitHub works
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Private data review, 2026-12-31: the coordinator read the current files, the commit messages and the lines that exist only in older versions, and searched all 264 file versions of 62 commits for personal data and credentials. Nothing has to be removed: no email addresses except the noreply one of Claude, no home paths, host names, IP addresses, tokens or keys; reports/ and telemetry/ were never committed. GitHub has only master, without forced pushes, tags, issues or pull requests.
+
+The human accepted on 2026-12-31 that these become public: the first name of the commit author, the commit times with their time zone, the notes about the phone tests, and the board with its decisions and worker contracts. The history stays as it is.
+
+The GitHub description was TODO; it now says what the plugin does.
+<!-- SECTION:NOTES:END -->
