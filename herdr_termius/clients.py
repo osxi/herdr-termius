@@ -169,9 +169,20 @@ def _linux_clients():
                 with contextlib.suppress(FileNotFoundError):
                     files[int(link.name)] = str(link.readlink())
         except OSError:
-            _skip(int(folder.name), "cannot inspect")
+            if not _has_ended(folder):
+                _skip(int(folder.name), "cannot inspect")
+            continue
+        if _has_ended(folder):
             continue
         yield _Client(int(folder.name), files, dict(e.split("=", 1) for e in environ if "=" in e))
+
+
+def _has_ended(folder):
+    """A process that is gone or a zombie has no command line."""
+    try:
+        return not _read(folder / "cmdline")
+    except OSError:
+        return True
 
 
 def _read(path):
