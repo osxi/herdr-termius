@@ -4,9 +4,9 @@ title: '[ST-012] Announce a finished agent while others still work'
 status: To Do
 assignee: []
 created_date: '2026-12-31T10:57:49Z'
-updated_date: '2026-12-31T18:52:41Z'
+updated_date: '2026-12-31T18:55:47Z'
 field_updated_at:
-  content: '2026-12-31T18:52:41.075Z'
+  content: '2026-12-31T18:55:47.866Z'
 labels:
   - P1
   - size-S
@@ -20,6 +20,8 @@ ordinal: 19000
 workflow_history:
   - at: '2026-12-31T10:57:49Z'
     status: To Do
+  - at: '2026-12-31T18:55:47Z'
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -46,7 +48,7 @@ CDR-0002, ADR-0001, ADR-0003. If a short done does not notify, ask the human aga
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 It is recorded whether Termius 8.3 notifies for a short done, and the shortest time that works
+- [x] #1 It is recorded whether Termius 8.3 notifies for a short done, and the shortest time that works
 - [ ] #2 One agent finishing while another works sends done and then working
 - [ ] #3 The last status sent is always the true one, also when two agents finish together
 - [ ] #4 A blocked agent is never hidden by a short done
@@ -61,4 +63,15 @@ Phone test, first run, 2026-12-31: a done that stays did not notify, after 6 sec
 Second phone run and a real done through Herdr, 2026-12-31: Termius showed Done but did not notify, not even for a done that stays (details in HT-5). The short done cannot be judged until a normal done notifies again. No worker launched.
 
 A normal done notifies again since 2026-12-31 12:52 (HT-5), so the short done can be tested now.
+
+Phone test, third run, 2026-12-31, Termius 8.3 (last version reported by the human), Safari in front: done notifies when it stays, for 0.5 seconds (2 of 2) and when working follows at once (2 of 2). So the shortest time is zero.
+
+Design for the implementation, from the coordinator:
+- When the combined status is working and an agent has just finished, send the done report and the working report together, as one byte string in one send. No sleep.
+- The done report names the finished agent, or no agent when different kinds finished at once.
+- Just finished means: seen working at the last hook, or named by this hook's started event, and counted as done now. An agent whose finish was already announced is not announced again. Blocked and then idle is not a finish. A closed pane is not a finish.
+- When the combined status is blocked, send blocked alone. When it is done, send done alone, as today.
+- A report on attach never announces a finish, and does not use up one that a hook still has to announce to the other clients.
+- The state file stays private and holds only pane ids. An old file from the current version must still load.
+- Keep the layers of ADR-0001 and the hook's time limit.
 <!-- SECTION:NOTES:END -->

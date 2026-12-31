@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-31T18:53:12Z'
+updated_date: '2026-12-31T18:55:47Z'
 field_updated_at:
-  content: '2026-12-31T18:53:12.996Z'
+  content: '2026-12-31T18:55:47.393Z'
 labels:
   - P0
   - size-S
@@ -93,4 +93,6 @@ Observed on 2026-12-31: statuses reach Termius but no notification appears. From
 Observed on 2026-12-31, later: after a restart of Termius, with location tracking on, a real done from the plugin in Herdr did notify, and the Connections screen said Done. So location tracking does not prevent notifications. Two things differed from the failed tries: the restart, and that the human switched to Safari instead of the Home Screen. Which one mattered is not known.
 
 Likely explanation, suggested by the human on 2026-12-31: Termius notifies only while another app is in front. In the failed tries through Herdr the human watched the status change from Working to Done, so Termius was open. In the try that worked, Safari was in front. Whether Termius was open during the two failed script runs is not recorded. This replaces the suspicion about location tracking and the restart.
+
+Confirmed on 2026-12-31 from a plain shell with Safari in front: a done that stays notifies after 8 seconds of work.
 <!-- SECTION:NOTES:END -->
