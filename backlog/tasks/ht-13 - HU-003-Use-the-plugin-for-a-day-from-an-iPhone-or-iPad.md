@@ -4,9 +4,9 @@ title: '[HU-003] Use the plugin for a day from an iPhone or iPad'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:55Z'
-updated_date: '2026-12-31T10:57:49Z'
+updated_date: '2026-12-31T19:11:56Z'
 field_updated_at:
-  content: '2026-12-31T10:57:49.097Z'
+  content: '2026-12-31T19:11:56.727Z'
 labels:
   - P1
   - size-S
@@ -52,6 +52,8 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 - [ ] #2 At least three reconnects showed the right status
 - [ ] #3 Any screen glitch or wrong status is recorded or filed as a task
 - [ ] #4 It is recorded whether push alerts should be planned next
+- [ ] #5 It is recorded how blocked and idle look on the Connections screen
+- [ ] #6 It is recorded whether a reconnect repeats a notification
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -64,4 +66,6 @@ Decided by the human on 2026-12-29: no push alerts for now; they stay a non-goal
 Later on 2026-12-29 the human changed the second decision above: working to idle now counts as done (CDR-0002, HT-17).
 
 Since HT-18 the status after a reconnect comes from the shell function, not from a watcher. Start Herdr by typing herdr in a new login. Look at each reconnect, at detaching (the status should go away), and at whether a reconnect repeats a notification.
+
+Taken over from HT-5 on 2026-12-31: the last two criteria. python3 tools/phone_check.py screens, in a plain SSH shell in Termius, asks for both and saves the answers in reports/phone-check. Notifications very likely appear only while another app is in front, so switch to Safari to see them. Since HT-19 an agent that finishes while another works is announced too; watch for missing or double ones.
 <!-- SECTION:NOTES:END -->

@@ -1,12 +1,13 @@
 ---
 id: HT-5
 title: '[HU-002] See what Termius does with each status on a real device'
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-31T18:55:47Z'
+updated_date: '2026-12-31T19:11:57Z'
 field_updated_at:
-  content: '2026-12-31T18:55:47.393Z'
+  content: '2026-12-31T19:11:57.192Z'
+  status: '2026-12-31T19:11:57.192Z'
 labels:
   - P0
   - size-S
@@ -19,6 +20,10 @@ ordinal: 5000
 workflow_history:
   - at: '2026-12-30T02:05:52Z'
     status: To Do
+  - at: '2026-12-31T19:11:57Z'
+    from: To Do
+    status: Done
+    checked: {ac: [2]}
 ---
 
 ## Description
@@ -46,7 +51,7 @@ ADR-0001 (`docs/records/adr/0001-stack-and-layers.md`). Evidence: `docs/research
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 The result for each of the four statuses is recorded in this task
-- [ ] #2 It is recorded whether an alert, sound or badge appeared when the status became blocked
+- [x] #2 It is recorded whether an alert, sound or badge appeared when the status became blocked
 - [ ] #3 It is recorded whether two records from one connection both show
 <!-- AC:END -->
 
@@ -95,4 +100,12 @@ Observed on 2026-12-31, later: after a restart of Termius, with location trackin
 Likely explanation, suggested by the human on 2026-12-31: Termius notifies only while another app is in front. In the failed tries through Herdr the human watched the status change from Working to Done, so Termius was open. In the try that worked, Safari was in front. Whether Termius was open during the two failed script runs is not recorded. This replaces the suspicion about location tracking and the restart.
 
 Confirmed on 2026-12-31 from a plain shell with Safari in front: a done that stays notifies after 8 seconds of work.
+
+Closed by the human's decision on 2026-12-31; what was open moved to HT-13.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Working and Done show as text next to the connection. Done and blocked notify, very likely only while another app is in front. A done notifies even when working follows at once (HT-19). Criterion 2 is met. Criterion 1 is met only for working and done: blocked and idle on the Connections screen moved to HT-13, as did the question whether a reconnect repeats a notification. Criterion 3, two records from one connection, was not tested; the plugin sends only one.
+<!-- SECTION:FINAL_SUMMARY:END -->
