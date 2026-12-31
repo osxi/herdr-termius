@@ -29,7 +29,7 @@ one-off, so these results do not prove that location tracking made the differenc
 
 On the host that runs Herdr:
 
-- Linux. The plugin also lists macOS, but nobody has run it on a Mac yet.
+- Linux. macOS is not supported yet: nobody has run the plugin on a Mac.
 - Herdr 0.9.5 or later.
 - Python 3.9 or later, available as `python3` on the `PATH` of the Herdr server. There are no other
   packages to install.
@@ -127,7 +127,7 @@ extra `done`. Termius 8.3 notified for it in a test on one phone, with Safari in
 - Clients started with `herdr --remote`, `herdr terminal attach` or `herdr agent attach` get no
   status. Neither do clients started with options other than `--session` and `--handoff`, or
   setups with a custom socket path.
-- macOS is untested. It needs `ps` and `lsof`, and a report there might garble the screen.
+- No macOS yet. The code has a part for it, using `ps` and `lsof`, but that was never run on a Mac.
 
 The reasons are in [docs/records](docs/records/README.md) and [docs/research](docs/research).
 

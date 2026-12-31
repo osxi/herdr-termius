@@ -428,7 +428,7 @@ class ManifestTest(Session):
         manifest = self.manifest()
         self.assertEqual(manifest["id"], "herdr-termius")
         self.assertEqual(manifest["min_herdr_version"], "0.9.5")
-        self.assertEqual(manifest["platforms"], ["linux", "macos"])
+        self.assertEqual(manifest["platforms"], ["linux"])
         self.assertTrue(manifest["name"] and manifest["version"])
         self.assertNotIn("build", manifest)
         self.assertEqual(

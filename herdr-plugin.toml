@@ -3,7 +3,7 @@ name = "Termius status"
 version = "0.1.0"
 description = "Shows Herdr agent status in Termius."
 min_herdr_version = "0.9.5"
-platforms = ["linux", "macos"]
+platforms = ["linux"]
 
 [[events]]
 on = "pane.agent_status_changed"
