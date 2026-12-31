@@ -1,14 +1,15 @@
 ---
 id: HT-22
 title: '[EN-003] Load fewer Python modules when a hook starts'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T18:58:48Z'
-updated_date: '2026-12-31T19:05:59Z'
+updated_date: '2026-12-31T19:07:02Z'
 field_updated_at:
-  status: '2026-12-31T19:05:59.935Z'
+  status: '2026-12-31T19:07:02.199Z'
   assignee: '2026-12-31T19:05:59.935Z'
+  content: '2026-12-31T19:07:02.199Z'
 labels:
   - P3
   - size-S
@@ -25,6 +26,10 @@ workflow_history:
   - at: '2026-12-31T19:05:59Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-31T19:07:02Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [1, 2, 3]}
 ---
 
 ## Description
@@ -51,7 +56,13 @@ ADR-0001 (layers, standard library only), ADR-0003 (attach).
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 The time to load the plugin is recorded before and after, for a hook and for an attach
-- [ ] #2 Loading the plugin takes at most half of the 18 ms, or it is recorded why that is not possible
-- [ ] #3 The tests pass, also on Python 3.9 and in zsh
+- [x] #1 The time to load the plugin is recorded before and after, for a hook and for an attach
+- [x] #2 Loading the plugin takes at most half of the 18 ms, or it is recorded why that is not possible
+- [x] #3 The tests pass, also on Python 3.9 and in zsh
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+The plugin now loads logging only when it has something to log, and shutil in a hook only on macOS. Loading time over bare Python, median of 130 interleaved runs on the development host: hook 19.2 ms before, 14.5 ms after; attach 19.1 ms before, 15.6 ms after. Half is not possible with this approach: the modules the plugin cannot do without (json, subprocess, typing, contextlib, re) take 9.3 ms by themselves. pathlib (2.3 ms) stays because the lint rules ask for it, hashlib (1.7 ms) because it names the lock files. New module herdr_termius/log.py, below the layers of ADR-0001 and importing none of them. Checked: check --full, live tests in an isolated Herdr 0.9.5, Python 3.9 and zsh in Docker.
+<!-- SECTION:FINAL_SUMMARY:END -->
