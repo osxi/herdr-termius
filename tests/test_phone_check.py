@@ -77,9 +77,27 @@ class PhoneCheckTest(unittest.TestCase):
         self.assertTrue(answers["second_record"])
 
     def test_stops_when_even_a_lasting_done_does_not_notify(self):
-        answers = self.run_check(lambda events: False)
+        answers = self.run_check(lambda events: phone_check.BLOCKED in events)
         self.assertFalse(answers["lasting_done"])
+        self.assertTrue(answers["blocked"])
         self.assertNotIn("shortest_done", answers)
+
+    def test_works_longer_before_each_done_when_that_makes_it_notify(self):
+        def only_after_long_work(events):
+            return (
+                DONE in events and events[events.index(DONE) - 1] >= phone_check.LONG_WORK_SECONDS
+            )
+
+        answers = self.run_check(only_after_long_work)
+        self.assertTrue(answers["lasting_done"])
+        self.assertEqual(answers["work_seconds"], phone_check.LONG_WORK_SECONDS)
+        self.assertEqual(answers["shortest_done"], 0)
+
+    def test_says_how_long_to_stay_away_and_keeps_every_answer(self):
+        answers = self.run_check(notifies_from(0))
+        away = phone_check.LEAVE_SECONDS + phone_check.SETTLE_SECONDS
+        self.assertIn(f"stay there for {away} seconds", self.phone.asked[0])
+        self.assertEqual(answers["trials"][0], ["Done that stays", True])
 
     def test_a_short_done_that_works_only_once_does_not_count(self):
         seen = []

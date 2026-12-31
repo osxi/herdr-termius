@@ -19,19 +19,21 @@ sys.path.insert(0, str(ROOT))
 
 from herdr_termius.osc7501 import encode  # noqa: E402
 
-LEAVE_SECONDS = 6
-SETTLE_SECONDS = 3
+LEAVE_SECONDS = 8
+LONG_WORK_SECONDS = 30
+SETTLE_SECONDS = 5
 YES_OR_NO = "(y/n) "
 
 CLEAR = encode("clear")
 WORKING = encode("working", "claude")
 DONE = encode("done", "claude")
+BLOCKED = encode("blocked", "claude", "question")
 FINISHED_RECORD = b"\x1b]7501;state=done:id=finished:app=claude\x1b\\"
 BLOCKED_RECORD = b"\x1b]7501;state=blocked:kind=question:id=b:app=codex\x1b\\"
 
 SCREENS = {
     "working": WORKING,
-    "blocked": encode("blocked", "claude", "question"),
+    "blocked": BLOCKED,
     "done": DONE,
     "idle": encode("idle", "claude"),
     "two_records": WORKING + BLOCKED_RECORD,
@@ -41,7 +43,8 @@ SCREENS = {
 class Check:
     def __init__(self, write, sleep, ask, path):
         self.write, self.sleep, self.ask, self.path = write, sleep, ask, path
-        self.answers = {"finished": False}
+        self.answers = {"finished": False, "trials": []}
+        self.work_seconds = LEAVE_SECONDS
 
     def save(self, **answers):
         self.answers.update(answers)
@@ -49,8 +52,13 @@ class Check:
 
     def notifies(self, name, *steps, before=WORKING):
         """Play the steps while the person is away. A number is a pause, bytes are a report."""
-        self.ask(f"\n{name}\nPress Enter, then go to the Home Screen at once. ")
-        for step in (CLEAR + before, LEAVE_SECONDS, *steps, SETTLE_SECONDS):
+        steps = (self.work_seconds, *steps, SETTLE_SECONDS)
+        away = sum(step for step in steps if not isinstance(step, bytes))
+        self.ask(
+            f"\n{name}\nPress Enter, go to the Home Screen at once "
+            f"and stay there for {away:g} seconds. "
+        )
+        for step in (CLEAR + before, *steps):
             if isinstance(step, bytes):
                 self.write(step)
             else:
@@ -58,7 +66,9 @@ class Check:
         while True:
             answer = self.ask(f"Did a notification appear? {YES_OR_NO}").strip().lower()
             if answer in ("y", "n"):
-                return answer == "y"
+                seen = answer == "y"
+                self.save(trials=[*self.answers["trials"], [name, seen]])
+                return seen
 
     def short_done_notifies(self, seconds):
         name = f"Done for {seconds} seconds"
@@ -76,8 +86,12 @@ class Check:
 
     def short(self):
         lasting = self.notifies("Done that stays", DONE)
-        self.save(lasting_done=lasting)
         if not lasting:
+            self.work_seconds = LONG_WORK_SECONDS
+            lasting = self.notifies("Done that stays, after longer work", DONE)
+        self.save(lasting_done=lasting, work_seconds=self.work_seconds)
+        if not lasting:
+            self.save(blocked=self.notifies("Blocked", BLOCKED))
             return
         shortest = self.shortest_done()
         self.save(shortest_done=shortest)
