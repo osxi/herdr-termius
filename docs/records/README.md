@@ -7,8 +7,8 @@ when to write one: `.ravdo/docs/process/records.md`.
 ## Architecture decisions
 
 - [ADR-0001: Stack and layers](adr/0001-stack-and-layers.md) (accepted)
-- [ADR-0002: Watch for new clients to restore status](adr/0002-watch-for-new-clients-to-restore-status.md) (accepted)
-- [ADR-0003: Report the status when a client attaches](adr/0003-report-the-status-when-a-client-attaches.md) (proposed; waiting on the human)
+- [ADR-0002: Watch for new clients to restore status](adr/0002-watch-for-new-clients-to-restore-status.md) (superseded)
+- [ADR-0003: Report the status when a client attaches](adr/0003-report-the-status-when-a-client-attaches.md) (accepted)
 
 
 ## Change decisions

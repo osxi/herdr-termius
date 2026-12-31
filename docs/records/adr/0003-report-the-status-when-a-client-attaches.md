@@ -2,12 +2,12 @@
 id: decision-adr-3
 title: 'ADR-0003: Report the status when a client attaches'
 date: '2026-12-31'
-status: proposed
+status: accepted
 ---
 
 # ADR-0003: Report the status when a client attaches
 
-Status: proposed
+Status: accepted
 
 **Context.** ADR-0002 restores the status after a reconnect with a watcher that looks for new clients
 every second. On 2026-12-31 the human ruled out a background process, and also a change to Herdr
@@ -39,7 +39,8 @@ clears it. In exchange, one line of setup is needed. Without it, or when Herdr i
 is missing until an agent changes status. Attaching takes about 0.1 s longer. bash is tested; zsh is
 not, because it was not available.
 
-**Links.** HT-18. Supersedes ADR-0002 when accepted. ADR-0001 (layers: `attach` takes the place of the
+**Links.** HT-18. Supersedes ADR-0002. ADR-0001 (layers: `attach` takes the place of the
 watcher), CDR-0001, CDR-0002.
 
-**Acceptance.** Pending human review.
+**Acceptance.** Accepted by the human on 2026-12-31 when asked in the working session, with the setup
+line and the untested parts stated. Implementation: HT-18; phone check: HT-13; macOS and zsh: HT-15.

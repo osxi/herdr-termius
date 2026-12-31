@@ -5,9 +5,9 @@ status: In Progress
 assignee:
   - '@claude'
 created_date: '2026-12-31T10:42:15Z'
-updated_date: '2026-12-31T10:43:04Z'
+updated_date: '2026-12-31T10:50:19Z'
 field_updated_at:
-  content: '2026-12-31T10:43:04.774Z'
+  content: '2026-12-31T10:50:19.821Z'
 labels:
   - P0
   - size-M
@@ -25,6 +25,8 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T10:43:04Z'
     checked: {ac: [1, 2, 3, 4, 5]}
+  - at: '2026-12-31T10:50:19Z'
+    checked: {ac: [6]}
 ---
 
 ## Description
@@ -56,7 +58,7 @@ ADR-0003, which supersedes ADR-0002.
 - [x] #3 Detaching clears the status
 - [x] #4 Herdr starts unchanged when the plugin, Python or the lock fails
 - [x] #5 No plugin process keeps running
-- [ ] #6 The human accepted ADR-0003
+- [x] #6 The human accepted ADR-0003
 <!-- AC:END -->
 
 ## Implementation Notes

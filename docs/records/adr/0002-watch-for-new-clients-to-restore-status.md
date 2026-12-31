@@ -2,12 +2,12 @@
 id: decision-adr-2
 title: 'ADR-0002: Watch for new clients to restore status'
 date: '2026-12-29'
-status: accepted
+status: superseded
 ---
 
 # ADR-0002: Watch for new clients to restore status
 
-Status: accepted
+Status: superseded by ADR-0003
 
 **Context.** Phones reconnect often, and Termius shows nothing until an agent changes status. No Herdr
 hook runs when a client attaches; the spike checked all of them. Evidence:
