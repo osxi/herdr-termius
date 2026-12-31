@@ -1,20 +1,20 @@
 ---
 id: HT-23
 title: '[RL-002] Publish 0.1.0 as a preview'
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-31T19:11:57Z'
-updated_date: '2026-12-31T19:29:03Z'
+updated_date: '2026-12-31T19:30:11Z'
 field_updated_at:
-  status: '2026-12-31T19:18:50.345Z'
+  status: '2026-12-31T19:30:11.147Z'
   assignee: '2026-12-31T19:18:50.345Z'
-  content: '2026-12-31T19:29:03.728Z'
+  content: '2026-12-31T19:30:11.147Z'
+  labels: '2026-12-31T19:30:11.147Z'
 labels:
   - P2
   - size-S
   - lane-docs
-  - needs-decision
 milestone: m-4
 dependencies: []
 priority: medium
@@ -31,6 +31,10 @@ workflow_history:
     checked: {ac: [2]}
   - at: '2026-12-31T19:29:03Z'
     checked: {ac: [3]}
+  - at: '2026-12-31T19:30:11Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -68,7 +72,7 @@ ADR-0001, ADR-0003, CDR-0001 to CDR-0003, HT-16.
 - [x] #1 The history was read for private data and the result is recorded
 - [x] #2 The README install steps were followed literally in an isolated Herdr and work
 - [x] #3 The human approved making the repository public, with the date
-- [ ] #4 The tag and the GitHub pre-release exist, and an install from GitHub works
+- [x] #4 The tag and the GitHub pre-release exist, and an install from GitHub works
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -84,3 +88,9 @@ README, 2026-12-31, branch feat/ht-23-preview: herdr plugin install puts the plu
 
 Approved by the human on 2026-12-31: make osxi/herdr-termius public, then publish the tag v0.1.0 and a pre-release if an install from GitHub works. The repository is public since 2026-12-31. Commit 16f59a8 was then installed from GitHub without credentials into an isolated Herdr 0.9.5: a status change, an attach, a detach and the removal worked. The tag goes on the commit that adds this note.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+0.1.0 is public as a preview since 2026-12-31: repository osxi/herdr-termius, tag v0.1.0 on commit b2cf02a and a GitHub pre-release. Installed from GitHub without credentials into an isolated Herdr 0.9.5: status change, attach, detach and removal worked. check --full passed on the release commit. The shell startup line now asks Herdr for the plugin's directory, because an update moves it. Not verified: other phones, other Termius versions and a day of use (HT-13).
+<!-- SECTION:FINAL_SUMMARY:END -->
