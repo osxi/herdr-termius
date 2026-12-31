@@ -20,7 +20,7 @@ setup = "python3 tools/ruff --fetch"
 format = "python3 tools/ruff format . tools/ruff"
 format_check = "python3 tools/ruff format --check . tools/ruff"
 lint = "python3 tools/ruff check . tools/ruff"
-test = "python3 -m unittest discover -s tests -t ."
+test = "python3 tools/run_tests.py"
 
 [board]
 backend = "backlog-md"
