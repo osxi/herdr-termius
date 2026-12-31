@@ -158,6 +158,9 @@ herdr plugin link /path/to/herdr-termius
 To update it, unlink the plugin with `herdr plugin unlink herdr-termius`, update the checkout, and link
 it again.
 
+GitHub runs the lint, the format check and the tests on Python 3.9 and 3.15 for every push to `master`
+and every pull request.
+
 ## License
 
 [MIT](LICENSE)
