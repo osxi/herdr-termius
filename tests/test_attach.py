@@ -145,6 +145,7 @@ class AttachTest(unittest.TestCase):
     def test_the_line_in_the_shell_startup_works_when_a_person_types_herdr(self):
         for startup in (".bashrc", ".zshrc"):
             (self.home / startup).write_text(startup_line_in_the_readme() + "\n")
+        self.keep_ubuntus_zsh_from_asking_about_insecure_completion_directories()
         os.write(self.terminal.master, b"herdr; herdr; exit\n")
         subprocess.run(
             [shutil.which(self.SHELL), "-i"],
@@ -159,6 +160,9 @@ class AttachTest(unittest.TestCase):
         )
         seen = re.findall(STATUS.pattern + rb"|<herdr>", self.terminal.received())
         self.assertEqual(seen, [WORKING, b"<herdr>", CLEAR] * 2)
+
+    def keep_ubuntus_zsh_from_asking_about_insecure_completion_directories(self):
+        (self.home / ".zshenv").write_text("skip_global_compinit=1\n")
 
     def test_the_line_in_the_shell_startup_is_quiet_once_the_plugin_is_removed(self):
         (self.home / "plugins").write_text(json.dumps({"result": {"plugins": []}}))
