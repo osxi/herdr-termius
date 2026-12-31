@@ -55,8 +55,7 @@ class Check:
         steps = (self.work_seconds, *steps, SETTLE_SECONDS)
         away = sum(step for step in steps if not isinstance(step, bytes))
         self.ask(
-            f"\n{name}\nPress Enter, go to the Home Screen at once "
-            f"and stay there for {away:g} seconds. "
+            f"\n{name}\nPress Enter, switch to Safari at once and stay there for {away:g} seconds. "
         )
         for step in (CLEAR + before, *steps):
             if isinstance(step, bytes):

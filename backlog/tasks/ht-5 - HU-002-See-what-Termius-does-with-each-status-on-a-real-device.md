@@ -4,9 +4,9 @@ title: '[HU-002] See what Termius does with each status on a real device'
 status: To Do
 assignee: []
 created_date: '2026-12-30T02:05:52Z'
-updated_date: '2026-12-31T18:47:55Z'
+updated_date: '2026-12-31T18:52:40Z'
 field_updated_at:
-  content: '2026-12-31T18:47:55.877Z'
+  content: '2026-12-31T18:52:40.638Z'
 labels:
   - P0
   - size-S
@@ -89,4 +89,6 @@ Reported by the human on 2026-12-30: Termius 8.3.0, with Live Activities and "Mo
 Correction, 2026-12-30, pointed out by the human: the drop within a minute was seen only once and may have been a one-off. The note above that location tracking made the difference is not proven; that needs repeated locked-phone tests with the setting off and on.
 
 Observed on 2026-12-31: statuses reach Termius but no notification appears. From a plain shell: none for done after 8 and after 30 seconds of work, none for blocked. From the plugin in Herdr: the human saw the status go from Working to Done, but no notification. So the plugin and the reports are not the cause. The notifications of 2026-12-29 came before location tracking was turned on for the overnight test, and none is on record since; whether that is the cause is not tested. The iOS changelog of Termius lists nothing newer than 8.3.0 and does not mention notifications.
+
+Observed on 2026-12-31, later: after a restart of Termius, with location tracking on, a real done from the plugin in Herdr did notify, and the Connections screen said Done. So location tracking does not prevent notifications. Two things differed from the failed tries: the restart, and that the human switched to Safari instead of the Home Screen. Which one mattered is not known.
 <!-- SECTION:NOTES:END -->

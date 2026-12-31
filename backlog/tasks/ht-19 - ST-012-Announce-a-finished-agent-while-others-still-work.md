@@ -4,9 +4,9 @@ title: '[ST-012] Announce a finished agent while others still work'
 status: To Do
 assignee: []
 created_date: '2026-12-31T10:57:49Z'
-updated_date: '2026-12-31T18:47:56Z'
+updated_date: '2026-12-31T18:52:41Z'
 field_updated_at:
-  content: '2026-12-31T18:47:56.342Z'
+  content: '2026-12-31T18:52:41.075Z'
 labels:
   - P1
   - size-S
@@ -59,4 +59,6 @@ CDR-0002, ADR-0001, ADR-0003. If a short done does not notify, ask the human aga
 Phone test, first run, 2026-12-31: a done that stays did not notify, after 6 seconds of working in a plain SSH shell. That contradicts the notification seen on 2026-12-29 (HT-5), so the run is inconclusive and says nothing about a short done. The script had not said how long to stay out of Termius. It now does, and on a failure it tries 30 seconds of work and then blocked. No worker launched yet.
 
 Second phone run and a real done through Herdr, 2026-12-31: Termius showed Done but did not notify, not even for a done that stays (details in HT-5). The short done cannot be judged until a normal done notifies again. No worker launched.
+
+A normal done notifies again since 2026-12-31 12:52 (HT-5), so the short done can be tested now.
 <!-- SECTION:NOTES:END -->
