@@ -1,12 +1,15 @@
 ---
 id: HT-26
 title: '[EN-006] Run the test files side by side'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht26'
 created_date: '2026-12-31T20:01:42Z'
-updated_date: '2026-12-31T20:12:16Z'
+updated_date: '2026-12-31T20:20:38Z'
 field_updated_at:
-  content: '2026-12-31T20:12:16.797Z'
+  content: '2026-12-31T20:20:38.369Z'
+  status: '2026-12-31T20:20:38.369Z'
+  assignee: '2026-12-31T20:20:38.369Z'
 labels:
   - P3
   - size-S
@@ -20,6 +23,9 @@ ordinal: 26000
 workflow_history:
   - at: '2026-12-31T20:01:42Z'
     status: To Do
+  - at: '2026-12-31T20:20:38Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -56,4 +62,6 @@ ADR-0001 (standard library only).
 
 <!-- SECTION:NOTES:BEGIN -->
 Approved by the human on 2026-12-31: one worker (Claude, Sonnet, medium), after HT-24 is merged. Measured before the start on the same host: 162 tests one after another in 29.5 s; one process for each module takes 21 s, because tests.test_main alone needs 21 s and tests.test_attach 7 s.
+
+Launched ht26: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
