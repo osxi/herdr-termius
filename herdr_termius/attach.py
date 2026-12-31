@@ -7,7 +7,6 @@ Known limitations:
 - The login shell and the Herdr server must agree on XDG_STATE_HOME.
 """
 
-import logging
 import os
 import shutil
 import time
@@ -17,6 +16,7 @@ from typing import Optional
 from herdr_termius import main
 from herdr_termius.clients import attach_session
 from herdr_termius.herdr import read_plugin_enabled, read_session_socket
+from herdr_termius.log import use_format
 from herdr_termius.osc7501 import encode
 from herdr_termius.writer import send
 
@@ -30,7 +30,7 @@ def before(args: list[str]) -> Optional[int]:
 
     A status change during the attach waits for that lock, and by then this process is a client.
     """
-    logging.basicConfig(format="herdr-termius: %(message)s")
+    use_format("herdr-termius: %(message)s")
     herdr = shutil.which("herdr")
     session = attach_session(args, os.environ)
     if not herdr or not session or not os.isatty(STDOUT):

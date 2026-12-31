@@ -20,7 +20,6 @@ import contextlib
 import fcntl
 import hashlib
 import json
-import logging
 import os
 import signal
 import sys
@@ -31,11 +30,12 @@ from typing import NamedTuple, Optional
 
 from herdr_termius.clients import find_clients
 from herdr_termius.herdr import read_panes, read_started
+from herdr_termius.log import Log, use_format
 from herdr_termius.osc7501 import APP, encode
 from herdr_termius.status import just_finished, mark_finished, to_report, working_panes
 from herdr_termius.writer import send
 
-log = logging.getLogger("herdr_termius.main")
+log = Log("herdr_termius.main")
 
 REPORT_LIMIT_SECONDS = 0.8
 LOCK_RETRY_SECONDS = 0.01
@@ -214,7 +214,7 @@ def _time_limit(deadline: float):
 
 
 def main() -> int:
-    logging.basicConfig(format="%(levelname)s %(name)s: %(message)s")
+    use_format("%(levelname)s %(name)s: %(message)s")
     return 0 if report() else 1
 
 

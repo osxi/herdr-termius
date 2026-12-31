@@ -1,6 +1,7 @@
 """Guards for ADR-0001: standard library only, and imports that respect the layers."""
 
 import ast
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -10,13 +11,14 @@ ROOT = Path(__file__).resolve().parent.parent / PACKAGE
 
 ALLOWED_IMPORTS = {
     "__init__": set(),
+    "log": set(),
     "status": set(),
     "osc7501": {"status"},
-    "herdr": {"status", "osc7501"},
-    "clients": {"status", "osc7501"},
-    "writer": {"status", "osc7501", "herdr", "clients"},
-    "main": {"status", "osc7501", "herdr", "clients", "writer"},
-    "attach": {"status", "osc7501", "herdr", "clients", "writer", "main"},
+    "herdr": {"log", "status", "osc7501"},
+    "clients": {"log", "status", "osc7501"},
+    "writer": {"log", "status", "osc7501", "herdr", "clients"},
+    "main": {"log", "status", "osc7501", "herdr", "clients", "writer"},
+    "attach": {"log", "status", "osc7501", "herdr", "clients", "writer", "main"},
 }
 
 STANDARD_ONLY_AFTER_39 = {"tomllib"}
@@ -57,6 +59,12 @@ class ArchitectureTest(unittest.TestCase):
         for name, source in self.modules().items():
             roots = {n.split(".")[0] for n in imported_modules(source)}
             self.assertEqual(roots - allowed, set(), f"{name} imports a third-party module")
+
+    def test_starting_does_not_load_what_only_trouble_or_macos_needs(self):
+        for name, slow in (("main", {"logging", "shutil"}), ("attach", {"logging"})):
+            code = f"import sys, {PACKAGE}.{name}; print(*sys.modules)"
+            loaded = subprocess.check_output([sys.executable, "-c", code], cwd=ROOT.parent)
+            self.assertEqual(slow & set(loaded.decode().split()), set(), name)
 
 
 if __name__ == "__main__":

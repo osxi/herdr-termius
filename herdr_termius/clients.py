@@ -14,10 +14,8 @@ Known limitations:
 """
 
 import contextlib
-import logging
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
@@ -25,7 +23,9 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import NamedTuple, Optional
 
-log = logging.getLogger(__name__)
+from herdr_termius.log import Log
+
+log = Log(__name__)
 
 PROC = "/proc"
 SOCKET_NAME = "herdr.sock"
@@ -180,6 +180,8 @@ def _read(path):
 
 def _mac_clients():
     """Ask `ps`, then `lsof`, which is in /usr/sbin: a hook's PATH may lack that."""
+    import shutil
+
     uid = str(os.getuid())
     pids = []
     for line in _run(["ps", "-axww", "-o", "pid=,uid=,args="]).splitlines():

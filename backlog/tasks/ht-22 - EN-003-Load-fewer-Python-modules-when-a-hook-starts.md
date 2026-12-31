@@ -1,9 +1,14 @@
 ---
 id: HT-22
 title: '[EN-003] Load fewer Python modules when a hook starts'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-31T18:58:48Z'
+updated_date: '2026-12-31T19:05:59Z'
+field_updated_at:
+  status: '2026-12-31T19:05:59.935Z'
+  assignee: '2026-12-31T19:05:59.935Z'
 labels:
   - P3
   - size-S
@@ -17,6 +22,9 @@ ordinal: 22000
 workflow_history:
   - at: '2026-12-31T18:58:48Z'
     status: To Do
+  - at: '2026-12-31T19:05:59Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description

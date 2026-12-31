@@ -1,14 +1,14 @@
 """Reads agent panes, sessions and the plugin's own registration through the Herdr command line."""
 
 import json
-import logging
 import os
 import subprocess
 from typing import Optional
 
+from herdr_termius.log import Log
 from herdr_termius.status import Pane
 
-log = logging.getLogger(__name__)
+log = Log(__name__)
 
 
 def read_panes(

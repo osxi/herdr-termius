@@ -4,12 +4,13 @@ Decision: docs/records/cdr/0001-keep-the-direct-write-to-the-client-tty.md.
 """
 
 import contextlib
-import logging
 import os
 import stat
 import time
 
-log = logging.getLogger(__name__)
+from herdr_termius.log import Log
+
+log = Log(__name__)
 
 NON_INTRUSIVE_FLAGS = os.O_WRONLY | os.O_NOCTTY | os.O_NONBLOCK | os.O_NOFOLLOW
 
