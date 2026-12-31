@@ -10,6 +10,9 @@ Known limitations:
   corrects it.
 - The time limit uses SIGALRM, so `report` runs only in a process's main thread.
 - An agent that the user interrupts counts as done, like one that finished (CDR-0002).
+- While another agent works, a finish is not announced when the last hook did not see the agent
+  working, for example after Herdr showed an unknown status. A hook that runs very late can
+  announce one finish twice.
 - Detaching clears the status only when Herdr was started through the shell function (ADR-0003).
 """
 
@@ -24,12 +27,12 @@ import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Optional
+from typing import NamedTuple, Optional
 
 from herdr_termius.clients import find_clients
 from herdr_termius.herdr import read_panes, read_started
 from herdr_termius.osc7501 import APP, encode
-from herdr_termius.status import mark_finished, summarize
+from herdr_termius.status import just_finished, mark_finished, to_report, working_panes
 from herdr_termius.writer import send
 
 log = logging.getLogger("herdr_termius.main")
@@ -62,7 +65,9 @@ def report() -> bool:
         log.error("cannot lock the session: %s", error.strerror or error)
         return False
     try:
-        return send_status(find_clients, socket_path, folder, deadline, started=read_started())
+        return send_status(
+            find_clients, socket_path, folder, deadline, started=read_started(), announce=True
+        )
     finally:
         os.close(lock)
 
@@ -74,12 +79,14 @@ def send_status(
     deadline: float,
     command: Optional[str] = None,
     started: Optional[str] = None,
+    announce: bool = False,
 ) -> bool:
     """Send the status to the terminals that `find(socket_path)` names. See `report`.
 
     The caller holds the session's lock: the status is read only then, so that the last to hold it
     sends the newest. `command` is Herdr's binary, as in `read_panes`. `started` is the pane whose
-    agent has just begun to work: a hook can run so late that the agent has stopped again.
+    agent has just begun to work: a hook can run so late that the agent has stopped again. With
+    `announce`, an agent that has just finished while others work is reported as done first.
 
     Terminals are written to outside `_time_limit`, which could cut a report in half and garble the
     screen. `send` has its own limit.
@@ -89,11 +96,8 @@ def send_status(
             panes = read_panes(command, socket_path=socket_path)
             if panes is None:
                 return False
-            panes = _follow(panes, folder, socket_path, started)
-            summary = summarize(panes)
-            agent = summary.agent if summary.agent and APP.fullmatch(summary.agent) else None
-            kind = KIND_WHEN_UNKNOWN if summary.state == "blocked" else None
-            data = encode(summary.state, agent, kind)
+            panes, finished = _follow(panes, folder, socket_path, started, announce)
+            data = b"".join(map(_encode, to_report(panes, finished)))
             ttys = find(socket_path)
         for tty in ttys:
             send(tty, data, timeout=max(0, min(0.1, deadline - time.monotonic())))
@@ -106,22 +110,48 @@ def send_status(
         return False
 
 
-def _follow(panes, folder, socket_path, started):
-    """Mark finished agents as done, with the panes remembered from the last report."""
+def _encode(summary):
+    agent = summary.agent if summary.agent and APP.fullmatch(summary.agent) else None
+    kind = KIND_WHEN_UNKNOWN if summary.state == "blocked" else None
+    return encode(summary.state, agent, kind)
+
+
+class _Memory(NamedTuple):
+    """Pane ids kept between reports. `working` is what the last hook saw working."""
+
+    worked: set
+    working: set
+
+
+def _follow(panes, folder, socket_path, started, announce):
+    """Mark finished agents as done. Return the panes and, with `announce`, the just finished ones.
+
+    Only an announcing report replaces `working`, so that no other one uses up a finish.
+    """
     path = folder / f"worked-{_session(socket_path)}.json"
     server = _server_start(socket_path)
-    before = set()
+    before = _recall(path, server)
+    panes, worked = mark_finished(panes, before.worked, started)
+    finished, working = [], before.working
+    if announce:
+        finished = just_finished(panes, before.working, started)
+        working = working_panes(panes)
+    if _Memory(worked, working) != before:
+        try:
+            stored = {"server": server, "panes": sorted(worked), "working": sorted(working)}
+            _store(path, stored)
+        except OSError as error:
+            log.warning("cannot remember which agents worked: %s", error.strerror or error)
+    return panes, finished
+
+
+def _recall(path, server):
+    """Return what was stored for this server; a missing or damaged file holds nothing."""
     with contextlib.suppress(OSError, ValueError, KeyError, TypeError, RecursionError):
         stored = json.loads(path.read_text(encoding="utf-8"))
         if stored["server"] == server:
-            before = set(stored["panes"])
-    panes, worked = mark_finished(panes, before, started)
-    if worked != before:
-        try:
-            _store(path, {"server": server, "panes": sorted(worked)})
-        except OSError as error:
-            log.warning("cannot remember which agents worked: %s", error.strerror or error)
-    return panes
+            return _Memory(set(stored["panes"]), set(stored.get("working", ())))
+    return _Memory(set(), set())
 
 
 def _server_start(socket_path):

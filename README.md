@@ -93,6 +93,11 @@ this list wins:
 When no agents remain, the plugin sends `clear`, which removes the status. The agent's name is sent
 only when one kind of agent holds that status.
 
+One exception lets you hear about a finished agent while others still work: the plugin sends `done`
+and, at once after it, `working`. The `done` names the finished agent, or none when different kinds
+finished together. While an agent is blocked, only `blocked` is sent. Attaching never sends this
+extra `done`. Termius 8.3 notified for it in a test on one phone, with Safari in front.
+
 ## Privacy
 
 - Only the status and the agent's name go to your terminal. Prompts, paths and titles are never
@@ -101,7 +106,7 @@ only when one kind of agent holds that status.
   clients. It writes only to terminals of your own Herdr clients in the same session.
 - It opens no network connection, needs no account and has no telemetry.
 - In its Herdr state directory it keeps empty lock files and one small file per session with the ids
-  of panes whose agent has worked. Nothing else is stored.
+  of panes whose agent has worked or is working. Nothing else is stored.
 
 ## Known limitations
 
@@ -111,6 +116,11 @@ only when one kind of agent holds that status.
   closes.
 - `done` can stay until the agent works again, even if you have already seen the result. An agent
   that you interrupt also counts as done.
+- While another agent works, a finish can go without a notification: when an agent is blocked at
+  that moment, or when the plugin did not see the finished agent working. A status hook that runs
+  very late can announce one finish twice.
+- The short `done` before `working` relies on how Termius behaves today; another version may not
+  notify for it.
 - Herdr does not say why an agent is blocked, so a permission request is reported as a question.
 - A status can get lost on a slow connection with much output. The next status change corrects it.
 - If your phone stops reading in the middle of a report, the screen could show garbled text.
