@@ -1,12 +1,15 @@
 ---
 id: HT-25
 title: '[EN-005] Run lint and tests on GitHub for every push and pull request'
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@ht25'
 created_date: '2026-12-31T20:01:42Z'
-updated_date: '2026-12-31T20:12:16Z'
+updated_date: '2026-12-31T20:13:17Z'
 field_updated_at:
-  content: '2026-12-31T20:12:16.312Z'
+  content: '2026-12-31T20:13:17.659Z'
+  status: '2026-12-31T20:13:17.659Z'
+  assignee: '2026-12-31T20:13:17.659Z'
 labels:
   - P2
   - size-S
@@ -19,6 +22,9 @@ ordinal: 25000
 workflow_history:
   - at: '2026-12-31T20:01:42Z'
     status: To Do
+  - at: '2026-12-31T20:13:17Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -57,4 +63,6 @@ ADR-0001.
 Approved by the human on 2026-12-31: one worker each for HT-24 and HT-25 (Claude, Sonnet, medium), at the same time. The coordinator launches, reviews and merges them. Every push needs a new approval.
 
 Approved by the human later on 2026-12-31: a push of master after HT-24 and HT-25 are merged, one at the end of the work, and at most three more if the run on GitHub fails and needs a fix. Also a temporary branch with a deliberately failing test and a draft pull request to show a red run; close it unmerged and delete the branch afterwards.
+
+Launched ht25: provider claude, model sonnet, effort medium.
 <!-- SECTION:NOTES:END -->
