@@ -1,15 +1,15 @@
 ---
 id: HT-19
 title: '[ST-012] Announce a finished agent while others still work'
-status: In Progress
+status: Done
 assignee:
   - '@ht19'
 created_date: '2026-12-31T10:57:49Z'
-updated_date: '2026-12-31T19:01:44Z'
+updated_date: '2026-12-31T19:04:09Z'
 field_updated_at:
-  status: '2026-12-31T18:55:57.737Z'
+  status: '2026-12-31T19:04:09.742Z'
   assignee: '2026-12-31T18:55:57.737Z'
-  content: '2026-12-31T19:01:44.494Z'
+  content: '2026-12-31T19:04:09.742Z'
 labels:
   - P1
   - size-S
@@ -30,6 +30,10 @@ workflow_history:
     status: In Progress
   - at: '2026-12-31T19:01:44Z'
     checked: {ac: [2, 3, 4]}
+  - at: '2026-12-31T19:04:09Z'
+    from: In Progress
+    status: Done
+    checked: {ac: [5]}
 ---
 
 ## Description
@@ -60,7 +64,7 @@ CDR-0002, ADR-0001, ADR-0003. If a short done does not notify, ask the human aga
 - [x] #2 One agent finishing while another works sends done and then working
 - [x] #3 The last status sent is always the true one, also when two agents finish together
 - [x] #4 A blocked agent is never hidden by a short done
-- [ ] #5 The human saw the notification on the phone
+- [x] #5 The human saw the notification on the phone
 <!-- AC:END -->
 
 ## Implementation Notes
@@ -86,4 +90,12 @@ Design for the implementation, from the coordinator:
 Launched ht19: provider claude, model sonnet, effort medium.
 
 Merged on 2026-12-31 (commit 296c030) and so live in the human's Herdr. Checked: check --full on the merged result; all live tests in an isolated Herdr 0.9.5, with a new one for one agent finishing while another works; Python 3.9 and zsh in Docker. Reachable without new setup. Open: AC 5, the notification on the phone, and the human's answer on CDR-0003.
+
+The human reported on 2026-12-31 that the Done banner appeared on the phone when one agent finished while another kept working, and accepted CDR-0003.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+When one agent finishes while another works, a hook sends done and working in one write (CDR-0003). Built by a Sonnet worker, reviewed and merged by the coordinator. Checked by unit tests, check --full, live tests in an isolated Herdr 0.9.5, Python 3.9 and zsh, and by the human on their phone. Limits: no notification while another agent is blocked, and a very late hook can announce a finish twice.
+<!-- SECTION:FINAL_SUMMARY:END -->

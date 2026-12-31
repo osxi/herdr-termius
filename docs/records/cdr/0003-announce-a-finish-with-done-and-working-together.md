@@ -2,12 +2,12 @@
 id: decision-cdr-3
 title: 'CDR-0003: Announce a finish with done and working together'
 date: '2026-12-31'
-status: proposed
+status: accepted
 ---
 
 # CDR-0003: Announce a finish with done and working together
 
-Status: proposed
+Status: accepted
 
 **Context.** Working outranks done in the combined status. When one agent finishes while another
 works, the status therefore stayed the same and Termius did not notify. On 2026-12-31 the human chose
@@ -37,4 +37,6 @@ announce one finish twice.
 
 **Links.** HT-19 (implementation), HT-5 (phone tests), CDR-0001 (the write), CDR-0002 (done), ADR-0003.
 
-**Acceptance.** Waiting for the human.
+**Acceptance.** Accepted by the human on 2026-12-31 when asked in the working session, with the limits
+above stated, on the condition that the notification appears on the phone. They reported in the same
+answer that it did: a Done banner when one of two agents finished. Recorded in HT-19.

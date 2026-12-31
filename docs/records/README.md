@@ -15,7 +15,7 @@ when to write one: `.ravdo/docs/process/records.md`.
 
 - [CDR-0001: Keep the direct write to the client tty](cdr/0001-keep-the-direct-write-to-the-client-tty.md) (accepted)
 - [CDR-0002: Count an agent that stops working as done](cdr/0002-count-an-agent-that-stops-working-as-done.md) (accepted)
-- [CDR-0003: Announce a finish with done and working together](cdr/0003-announce-a-finish-with-done-and-working-together.md) (proposed; waiting on the human)
+- [CDR-0003: Announce a finish with done and working together](cdr/0003-announce-a-finish-with-done-and-working-together.md) (accepted)
 
 
 ## Change implementation records
