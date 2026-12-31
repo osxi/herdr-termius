@@ -47,6 +47,36 @@ def mark_finished(
     return marked, still
 
 
+def working_panes(panes: Iterable[Pane]) -> set[str]:
+    """Return the ids of the panes whose agent works now."""
+    return {p.pane_id for p in panes if p.agent and p.pane_id and p.status == "working"}
+
+
+def just_finished(
+    panes: Iterable[Pane], working_before: Iterable[str], started: Optional[str] = None
+) -> list[Pane]:
+    """Return the done panes whose agent was working before, or has `started` since.
+
+    `panes` come from `mark_finished`.
+    """
+    candidates = {*working_before, started}
+    return [
+        p for p in panes if p.agent and p.pane_id and p.status == "done" and p.pane_id in candidates
+    ]
+
+
+def to_report(panes: Iterable[Pane], finished: Iterable[Pane]) -> list[Summary]:
+    """Return the statuses to send, in order. The last one is the session's true status.
+
+    Working outranks done, so a finish while others work goes first, on its own.
+    """
+    overall = summarize(panes)
+    finished = list(finished)
+    if overall.state == "working" and finished:
+        return [summarize(finished), overall]
+    return [overall]
+
+
 def summarize(panes: Iterable[Pane]) -> Summary:
     """Return the most urgent status. Unknown statuses and panes without an agent do not count.
 

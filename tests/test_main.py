@@ -239,7 +239,7 @@ class DoneTest(Session):
         self.step("working")
         stored = json.loads(self.state_file().read_text())
         self.assertEqual(stored["panes"], ["w1:p1"])
-        self.assertEqual(set(stored), {"server", "panes"})
+        self.assertEqual(set(stored), {"server", "panes", "working"})
         self.assertEqual(self.state_file().stat().st_mode & 0o777, 0o600)
 
     def test_a_restarted_server_starts_afresh(self):
@@ -266,6 +266,124 @@ class DoneTest(Session):
         self.assertEqual(code, 0)
         self.assertIn("cannot remember", err)
         self.assertEqual(self.received(), report("state=working:app=claude"))
+
+
+class FinishWhileOthersWorkTest(Session):
+    """A finished agent is announced although another one keeps the status at working."""
+
+    DONE = report("state=done:app=claude")
+    WORKING = report("state=working:app=codex")
+    BOTH_WORKING = report("state=working")
+
+    def step(self, claude, codex="working", event=None):
+        self.panes((claude, "claude", "w1:p1"), (codex, "codex", "w1:p2"))
+        self.env.pop("HERDR_PLUGIN_EVENT_JSON", None)
+        if event:
+            data = {"pane_id": event, "agent_status": "working"}
+            self.env["HERDR_PLUGIN_EVENT_JSON"] = json.dumps({"event": "x", "data": data})
+        self.assertEqual(self.hook(), (0, ""))
+        return self.received()
+
+    def attach_report(self):
+        with mock.patch.dict(os.environ, self.env, clear=True):
+            sent = main.send_status(
+                lambda _: [self.tty],
+                self.env["HERDR_SOCKET_PATH"],
+                self.state,
+                time.monotonic() + 2,
+                self.env["HERDR_BIN_PATH"],
+            )
+        self.assertTrue(sent)
+        return self.received()
+
+    def state_file(self):
+        (path,) = self.state.glob("worked-*.json")
+        return path
+
+    def test_done_then_working_is_sent_once(self):
+        self.assertEqual(self.step("working"), self.BOTH_WORKING)
+        self.assertEqual(self.step("idle"), self.DONE + self.WORKING)
+        self.assertEqual(self.step("idle"), self.WORKING)
+
+    def test_an_agent_that_works_again_is_announced_again(self):
+        self.step("working")
+        self.step("idle")
+        self.assertEqual(self.step("working"), self.BOTH_WORKING)
+        self.assertEqual(self.step("idle"), self.DONE + self.WORKING)
+
+    def test_a_done_that_herdr_reports_is_announced(self):
+        self.step("working")
+        self.assertEqual(self.step("done"), self.DONE + self.WORKING)
+        self.assertEqual(self.step("idle"), self.WORKING)
+
+    def test_a_start_that_was_only_seen_as_an_event_is_announced(self):
+        self.assertEqual(self.step("idle", event="w1:p1"), self.DONE + self.WORKING)
+
+    def test_two_agents_that_finish_together_leave_the_true_status_last(self):
+        self.step("working")
+        self.assertEqual(self.step("idle", "idle"), report("state=done"))
+
+    def test_two_kinds_that_finish_together_are_not_named(self):
+        def step(claude, codex):
+            self.panes(
+                (claude, "claude", "w1:p1"),
+                (codex, "codex", "w1:p2"),
+                ("working", "pi", "w1:p3"),
+            )
+            self.assertEqual(self.hook(), (0, ""))
+            return self.received()
+
+        step("working", "working")
+        self.assertEqual(
+            step("idle", "idle"), report("state=done") + report("state=working:app=pi")
+        )
+
+    def test_a_blocked_agent_is_not_hidden(self):
+        self.step("working")
+        self.assertEqual(
+            self.step("idle", "blocked"), report("state=blocked:kind=question:app=codex")
+        )
+        self.assertEqual(self.step("idle"), self.WORKING)
+
+    def test_blocked_then_idle_is_not_a_finish(self):
+        self.step("working")
+        self.step("blocked")
+        self.assertEqual(self.step("idle"), self.WORKING)
+
+    def test_a_closed_pane_is_not_a_finish(self):
+        self.step("working")
+        self.panes(("working", "codex", "w1:p2"))
+        self.assertEqual(self.hook(), (0, ""))
+        self.assertEqual(self.received(), self.WORKING)
+
+    def test_an_attach_neither_announces_a_finish_nor_uses_it_up(self):
+        self.step("working")
+        self.panes(("idle", "claude", "w1:p1"), ("working", "codex", "w1:p2"))
+        self.assertEqual(self.attach_report(), self.WORKING)
+        self.assertEqual(self.step("idle"), self.DONE + self.WORKING)
+        self.assertEqual(self.attach_report(), self.WORKING)
+
+    def test_the_file_still_holds_pane_ids_only(self):
+        self.step("working")
+        stored = json.loads(self.state_file().read_text())
+        self.assertEqual(set(stored), {"server", "panes", "working"})
+        self.assertEqual(stored["working"], ["w1:p1", "w1:p2"])
+        self.assertEqual(self.state_file().stat().st_mode & 0o777, 0o600)
+
+    def test_a_file_from_the_previous_version_still_loads(self):
+        self.step("working")
+        stored = json.loads(self.state_file().read_text())
+        del stored["working"]
+        self.state_file().write_text(json.dumps(stored))
+        self.assertEqual(self.step("idle"), report("state=working:app=codex"))
+        self.assertEqual(self.step("idle", "idle"), report("state=done"))
+
+    def test_a_restarted_server_announces_nothing_from_before(self):
+        socket = self.directory / "herdr.sock"
+        socket.touch()
+        self.step("working")
+        os.utime(socket, ns=(1, 1))
+        self.assertEqual(self.step("idle"), self.WORKING)
 
 
 class ReportTest(Session):
@@ -387,6 +505,29 @@ class LiveTest(unittest.TestCase):
                 while report(expected) not in client.output() and time.monotonic() < deadline:
                     time.sleep(0.05)
                 self.assertIn(report(expected), client.output(), lab.cli("plugin", "log", "list"))
+
+    def test_an_agent_that_finishes_while_another_works_is_announced(self):
+        from tools.herdr_lab import Lab
+
+        with Lab() as lab:
+            client = lab.attach()
+            lab.cli("plugin", "link", str(ROOT))
+            first = lab.panes()[0]["pane_id"]
+            lab.cli("pane", "split", first, "--direction", "right")
+            (second,) = (p["pane_id"] for p in lab.panes() if p["pane_id"] != first)
+            done = report("state=done:app=claude")
+            for pane, agent, state, expected in (
+                (first, "claude", "working", report("state=working:app=claude")),
+                (second, "codex", "working", report("state=working")),
+                (first, "claude", "idle", done + report("state=working:app=codex")),
+                (second, "codex", "idle", report("state=done")),
+            ):
+                mark = len(client.output())
+                lab.report(pane, agent, state)
+                deadline = time.monotonic() + 2
+                while expected not in client.output()[mark:] and time.monotonic() < deadline:
+                    time.sleep(0.05)
+                self.assertIn(expected, client.output()[mark:], lab.cli("plugin", "log", "list"))
 
     def test_an_agent_that_goes_away_clears_the_status(self):
         from tools.herdr_lab import Lab

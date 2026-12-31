@@ -1,7 +1,16 @@
 import itertools
 import unittest
 
-from herdr_termius.status import CLEAR, Pane, Summary, mark_finished, summarize
+from herdr_termius.status import (
+    CLEAR,
+    Pane,
+    Summary,
+    just_finished,
+    mark_finished,
+    summarize,
+    to_report,
+    working_panes,
+)
 
 ORDER = ["blocked", "working", "done", "idle"]
 
@@ -78,3 +87,57 @@ class MarkFinishedTest(unittest.TestCase):
     def test_a_pane_without_an_id_is_left_alone(self):
         panes = [Pane("claude", "idle")]
         self.assertEqual(mark_finished(panes, {None}), (panes, set()))
+
+
+class JustFinishedTest(unittest.TestCase):
+    def test_working_panes_are_the_agents_that_work_now(self):
+        panes = [
+            Pane("claude", "working", "p1"),
+            Pane("claude", "idle", "p2"),
+            Pane(None, "working", "p3"),
+            Pane("claude", "working"),
+        ]
+        self.assertEqual(working_panes(panes), {"p1"})
+
+    def test_done_now_after_working_before_is_a_finish(self):
+        panes = [Pane("claude", "done", "p1"), Pane("codex", "done", "p2")]
+        self.assertEqual(just_finished(panes, {"p1"}), [panes[0]])
+
+    def test_a_start_that_was_only_seen_as_an_event_can_finish(self):
+        panes = [Pane("claude", "done", "p1")]
+        self.assertEqual(just_finished(panes, set(), started="p1"), panes)
+
+    def test_nothing_else_is_a_finish(self):
+        for status in ["idle", "blocked", "working", "unknown"]:
+            with self.subTest(status=status):
+                self.assertEqual(just_finished([Pane("claude", status, "p1")], {"p1"}), [])
+        self.assertEqual(just_finished([], {"p1"}), [])
+        self.assertEqual(just_finished([Pane("claude", "done")], set()), [])
+
+
+class ToReportTest(unittest.TestCase):
+    def test_a_finish_while_others_work_is_done_then_working(self):
+        finished = Pane("claude", "done", "p1")
+        panes = [finished, Pane("codex", "working", "p2")]
+        self.assertEqual(
+            to_report(panes, [finished]),
+            [Summary("done", "claude"), Summary("working", "codex")],
+        )
+
+    def test_the_done_report_names_no_agent_when_different_kinds_finished(self):
+        finished = [Pane("claude", "done", "p1"), Pane("codex", "done", "p2")]
+        panes = [*finished, Pane("pi", "working", "p3")]
+        self.assertEqual(to_report(panes, finished)[0], Summary("done", None))
+
+    def test_otherwise_the_combined_status_is_sent_alone(self):
+        finished = Pane("claude", "done", "p1")
+        for other, expected in (
+            ("blocked", Summary("blocked", "codex")),
+            ("idle", Summary("done", "claude")),
+        ):
+            with self.subTest(other=other):
+                panes = [finished, Pane("codex", other, "p2")]
+                self.assertEqual(to_report(panes, [finished]), [expected])
+        self.assertEqual(
+            to_report([Pane("claude", "working", "p1")], []), [Summary("working", "claude")]
+        )

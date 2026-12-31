@@ -173,6 +173,19 @@ class AttachTest(unittest.TestCase):
         self.shell("herdr")
         self.assertEqual(self.terminal.received(), DONE + b"<herdr>" + CLEAR)
 
+    def test_an_attach_does_not_announce_a_finish_while_another_agent_works(self):
+        def panes(first):
+            listed = [
+                {"agent": "claude", "agent_status": status, "pane_id": pane_id}
+                for pane_id, status in (("w1:p1", first), ("w1:p2", "working"))
+            ]
+            (self.home / "default" / "panes").write_text(json.dumps({"result": {"panes": listed}}))
+
+        for status in ("working", "idle"):
+            panes(status)
+            self.shell("herdr")
+            self.assertEqual(self.terminal.received(), WORKING + b"<herdr>" + CLEAR)
+
     def test_herdr_starts_as_if_it_had_been_called_directly(self):
         elsewhere = self.home / "a project"
         elsewhere.mkdir()
